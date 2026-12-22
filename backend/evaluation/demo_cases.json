@@ -1,0 +1,8 @@
+[
+  {"id":"registered_both_docs","registered":true,"documents":["business_plan","supplier_registration"],"expected":{"demo_loan":"potentially_eligible","demo_tender":"potentially_eligible"},"missing":{"demo_loan":[],"demo_tender":[]}},
+  {"id":"unregistered_both_docs","registered":false,"documents":["business_plan","supplier_registration"],"expected":{"demo_loan":"potentially_ineligible","demo_tender":"potentially_ineligible"},"missing":{"demo_loan":["business_registration"],"demo_tender":["business_registration"]}},
+  {"id":"unknown_registration","registered":null,"documents":["business_plan","supplier_registration"],"expected":{"demo_loan":"insufficient_information","demo_tender":"insufficient_information"},"missing":{"demo_loan":[],"demo_tender":[]}},
+  {"id":"missing_both_docs","registered":true,"documents":[],"expected":{"demo_loan":"potentially_ineligible","demo_tender":"potentially_ineligible"},"missing":{"demo_loan":["business_plan"],"demo_tender":["supplier_registration"]}},
+  {"id":"loan_doc_only","registered":true,"documents":["business_plan"],"expected":{"demo_loan":"potentially_eligible","demo_tender":"potentially_ineligible"},"missing":{"demo_loan":[],"demo_tender":["supplier_registration"]}},
+  {"id":"tender_doc_only","registered":true,"documents":["supplier_registration"],"expected":{"demo_loan":"potentially_ineligible","demo_tender":"potentially_eligible"},"missing":{"demo_loan":["business_plan"],"demo_tender":[]}}
+]

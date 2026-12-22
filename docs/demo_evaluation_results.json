@@ -1,0 +1,143 @@
+{
+  "benchmark": "synthetic-demo-v1",
+  "synthetic": true,
+  "external_services": false,
+  "count": 6,
+  "passed": 6,
+  "failed": 0,
+  "pass_rate_pct": 100.0,
+  "cases": [
+    {
+      "id": "registered_both_docs",
+      "expected": {
+        "demo_loan": "potentially_eligible",
+        "demo_tender": "potentially_eligible"
+      },
+      "actual": {
+        "demo_loan": "potentially_eligible",
+        "demo_tender": "potentially_eligible"
+      },
+      "checks": {
+        "eligibility": true,
+        "missing_documents": true,
+        "trace": true,
+        "demo_only": true,
+        "finance": true,
+        "completed": true,
+        "planner": true
+      },
+      "passed": true,
+      "duration_ms": 43.42
+    },
+    {
+      "id": "unregistered_both_docs",
+      "expected": {
+        "demo_loan": "potentially_ineligible",
+        "demo_tender": "potentially_ineligible"
+      },
+      "actual": {
+        "demo_loan": "potentially_ineligible",
+        "demo_tender": "potentially_ineligible"
+      },
+      "checks": {
+        "eligibility": true,
+        "missing_documents": true,
+        "trace": true,
+        "demo_only": true,
+        "finance": true,
+        "completed": true,
+        "planner": true
+      },
+      "passed": true,
+      "duration_ms": 10.2
+    },
+    {
+      "id": "unknown_registration",
+      "expected": {
+        "demo_loan": "insufficient_information",
+        "demo_tender": "insufficient_information"
+      },
+      "actual": {
+        "demo_loan": "insufficient_information",
+        "demo_tender": "insufficient_information"
+      },
+      "checks": {
+        "eligibility": true,
+        "missing_documents": true,
+        "trace": true,
+        "demo_only": true,
+        "finance": true,
+        "completed": true,
+        "planner": true
+      },
+      "passed": true,
+      "duration_ms": 8.29
+    },
+    {
+      "id": "missing_both_docs",
+      "expected": {
+        "demo_loan": "potentially_ineligible",
+        "demo_tender": "potentially_ineligible"
+      },
+      "actual": {
+        "demo_loan": "potentially_ineligible",
+        "demo_tender": "potentially_ineligible"
+      },
+      "checks": {
+        "eligibility": true,
+        "missing_documents": true,
+        "trace": true,
+        "demo_only": true,
+        "finance": true,
+        "completed": true,
+        "planner": true
+      },
+      "passed": true,
+      "duration_ms": 9.19
+    },
+    {
+      "id": "loan_doc_only",
+      "expected": {
+        "demo_loan": "potentially_eligible",
+        "demo_tender": "potentially_ineligible"
+      },
+      "actual": {
+        "demo_loan": "potentially_eligible",
+        "demo_tender": "potentially_ineligible"
+      },
+      "checks": {
+        "eligibility": true,
+        "missing_documents": true,
+        "trace": true,
+        "demo_only": true,
+        "finance": true,
+        "completed": true,
+        "planner": true
+      },
+      "passed": true,
+      "duration_ms": 9.06
+    },
+    {
+      "id": "tender_doc_only",
+      "expected": {
+        "demo_loan": "potentially_ineligible",
+        "demo_tender": "potentially_eligible"
+      },
+      "actual": {
+        "demo_loan": "potentially_ineligible",
+        "demo_tender": "potentially_eligible"
+      },
+      "checks": {
+        "eligibility": true,
+        "missing_documents": true,
+        "trace": true,
+        "demo_only": true,
+        "finance": true,
+        "completed": true,
+        "planner": true
+      },
+      "passed": true,
+      "duration_ms": 9.04
+    }
+  ]
+}
