@@ -1,0 +1,94 @@
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useContext, useState, type ReactNode } from 'react'
+import type { ProfileInput } from '@/types/profile'
+
+export type DataSourceMode = 'api' | 'mock'
+
+interface ProfileContextValue {
+  profile: ProfileInput | null
+  profileId: string | null
+  runId: string | null
+  dataSourceMode: DataSourceMode
+  setProfile: (profile: ProfileInput) => void
+  setProfileId: (id: string | null) => void
+  setRunId: (id: string | null) => void
+  setDataSourceMode: (mode: DataSourceMode) => void
+  clearProfile: () => void
+}
+
+const ProfileContext = createContext<ProfileContextValue | undefined>(undefined)
+
+export function ProfileProvider({ children }: { children: ReactNode }) {
+  const [profile, setProfileState] = useState<ProfileInput | null>(null)
+  const [profileId, setProfileIdState] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem('viyora_profile_id')
+    } catch {
+      return null
+    }
+  })
+  const [runId, setRunIdState] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem('viyora_run_id')
+    } catch {
+      return null
+    }
+  })
+  const [dataSourceMode, setDataSourceMode] = useState<DataSourceMode>('api')
+
+  const setProfileId = (id: string | null) => {
+    setProfileIdState(id)
+    try {
+      if (id) window.localStorage.setItem('viyora_profile_id', id)
+      else window.localStorage.removeItem('viyora_profile_id')
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const setRunId = (id: string | null) => {
+    setRunIdState(id)
+    try {
+      if (id) window.localStorage.setItem('viyora_run_id', id)
+      else window.localStorage.removeItem('viyora_run_id')
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  const setProfile = (next: ProfileInput) => {
+    setProfileState(next)
+  }
+
+  const clearProfile = () => {
+    setProfileState(null)
+    setProfileId(null)
+    setRunId(null)
+  }
+
+  return (
+    <ProfileContext.Provider
+      value={{
+        profile,
+        profileId,
+        runId,
+        dataSourceMode,
+        setProfile,
+        setProfileId,
+        setRunId,
+        setDataSourceMode,
+        clearProfile,
+      }}
+    >
+      {children}
+    </ProfileContext.Provider>
+  )
+}
+
+export function useProfile() {
+  const ctx = useContext(ProfileContext)
+  if (!ctx) {
+    throw new Error('useProfile must be used within a ProfileProvider')
+  }
+  return ctx
+}
