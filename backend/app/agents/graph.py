@@ -6,6 +6,7 @@ from langgraph.graph import StateGraph, START, END
 from pydantic import TypeAdapter
 from app.config import Settings
 from app.agents.planner import plan_discovery
+from app.agents.reliability import retry_read
 from app.integrations.contracts import Services
 from app.schemas.models import (
     BusinessProfile, FinanceInput, DiscoveryPlan, Opportunity, EligibilityResult,
@@ -77,7 +78,10 @@ def build_graph(settings: Settings, services: Services):
 
     def discover(state: GraphState):
         try:
-            raw = services.discover(state["profile"], state["plan"])
+            raw = retry_read(
+                lambda: services.discover(state["profile"], state["plan"]),
+                attempts=settings.discovery_max_attempts,
+            )
             candidates = TypeAdapter(list[Opportunity]).validate_python(raw)
             if len(candidates) > 50:
                 raise ValueError("Too many opportunities; max 50")

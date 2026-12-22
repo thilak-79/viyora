@@ -1,6 +1,6 @@
 import hashlib, json
 from datetime import timezone
-from sqlalchemy import select
+from sqlalchemy import select, update
 from app.db.models import ProfileRow, RunRow, utcnow
 from app.schemas.models import AssessmentResponse, BusinessProfile
 
@@ -39,14 +39,20 @@ def process_run(run_id, factory, graph):
     from app.schemas.models import FinanceInput
     logger = logging.getLogger(__name__)
     with factory() as db:
-        row = db.get(RunRow, str(run_id))
-        if row is None or row.state != "queued":
+        # Claim once using a conditional UPDATE, not a read-then-write race.
+        claim = db.execute(
+            update(RunRow)
+            .where(RunRow.run_id == str(run_id), RunRow.state == "queued")
+            .values(state="running", updated_at=utcnow())
+            .execution_options(synchronize_session=False)
+        )
+        if claim.rowcount != 1:
+            db.rollback()
             return
-        row.state="running"
-        row.updated_at=utcnow()
+        row = db.get(RunRow, str(run_id))
+        profile_snapshot = row.profile_snapshot
+        scenario = row.scenario
         db.commit()
-        profile_snapshot=row.profile_snapshot
-        scenario=row.scenario
     try:
         init={"profile":BusinessProfile.model_validate(profile_snapshot),
               "scenario":FinanceInput.model_validate(scenario) if scenario else None,

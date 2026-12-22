@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = SecretStr("")
     llm_model: str = ""
     llm_timeout_seconds: float = Field(default=12, gt=0, le=60)
+    discovery_max_attempts: int = Field(default=2, ge=1, le=2)
     @property
     def origins(self) -> list[str]:
         return [item.strip() for item in self.cors_origins.split(",") if item.strip()]
