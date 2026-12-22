@@ -19,6 +19,11 @@ router=APIRouter(prefix="/api/v1")
 Owner=Annotated[str,Depends(owner_hash)]
 DB=Annotated[Session,Depends(db_session)]
 
+@router.get("/live")
+def liveness():
+    """Process liveness only, independent of external services."""
+    return {"status": "ok"}
+
 @router.get("/health")
 def health(request:Request):
     try:

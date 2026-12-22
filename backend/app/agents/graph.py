@@ -7,6 +7,7 @@ from pydantic import TypeAdapter
 from app.config import Settings
 from app.agents.planner import plan_discovery
 from app.agents.reliability import retry_read
+from app.observability import observed_node
 from app.integrations.contracts import Services
 from app.schemas.models import (
     BusinessProfile, FinanceInput, DiscoveryPlan, Opportunity, EligibilityResult,
@@ -29,6 +30,8 @@ class GraphState(TypedDict, total=False):
     failures: list[str]
     trace: list[str]
     state: str
+    run_id: str
+    node_timings_ms: dict[str, float]
 
 def update(previous, step, **kwargs):
     kwargs["trace"] = [*previous.get("trace", []), step]
@@ -167,7 +170,7 @@ def build_graph(settings: Settings, services: Services):
     nodes=[("plan",plan),("discover",discover),("evidence_gate",evidence_gate),
            ("assess",assess),("finance",finance),("enrich",enrich),("compose",compose)]
     for name, fn in nodes:
-        builder.add_node(name,fn)
+        builder.add_node(name,observed_node(name,fn))
     builder.add_edge(START,nodes[0][0])
     for (a,_),(b,_) in zip(nodes,nodes[1:]):
         builder.add_edge(a,b)

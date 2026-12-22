@@ -1,5 +1,7 @@
 import hashlib, json
 from datetime import timezone
+from time import perf_counter
+from app.observability import event
 from sqlalchemy import select, update
 from app.db.models import ProfileRow, RunRow, utcnow
 from app.schemas.models import AssessmentResponse, BusinessProfile
@@ -53,8 +55,10 @@ def process_run(run_id, factory, graph):
         profile_snapshot = row.profile_snapshot
         scenario = row.scenario
         db.commit()
+    started = perf_counter()
+    event("assessment_started", run_id=str(run_id))
     try:
-        init={"profile":BusinessProfile.model_validate(profile_snapshot),
+        init={"run_id":str(run_id), "profile":BusinessProfile.model_validate(profile_snapshot),
               "scenario":FinanceInput.model_validate(scenario) if scenario else None,
               "trace":[],"warnings":[],"failures":[]}
         final=graph.invoke(init)
@@ -63,10 +67,12 @@ def process_run(run_id, factory, graph):
         for key in ["results","opportunities","financial_scenarios","readiness","competitors"]:
             result[key]=[x.model_dump(mode="json") for x in final.get(key,[])]
         result.update({k:final.get(k) for k in ["warnings","trace","planner"]})
+        result["node_timings_ms"] = final.get("node_timings_ms", {})
     except Exception:
         logger.error("Graph run failed: %s",run_id)
         state="failed"
         result={"warnings":["Assessment could not be completed. Start a new run."],"trace":[]}
+    result["workflow_duration_ms"] = round((perf_counter() - started) * 1000, 2)
     with factory() as db:
         row=db.get(RunRow,str(run_id))
         if row is not None:
@@ -74,3 +80,5 @@ def process_run(run_id, factory, graph):
             row.result=result
             row.updated_at=utcnow()
             db.commit()
+            event("assessment_finished", run_id=str(run_id), outcome=state,
+                  planner=result.get("planner"), duration_ms=result["workflow_duration_ms"])

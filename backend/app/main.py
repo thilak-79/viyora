@@ -9,9 +9,11 @@ from app.db.models import RunRow, utcnow
 from app.agents.graph import build_graph
 from app.integrations.demo import DemoServices
 from app.integrations.live import LiveServices
+from app.observability import configure_events, request_observation, event
 
 def create_app(settings:Settings|None=None, services=None):
     settings=settings or Settings()
+    configure_events()
     engine=make_engine(settings)
     factory=make_session_factory(engine)
     services=services if services is not None else (DemoServices() if settings.data_mode=="demo" else LiveServices())
@@ -28,9 +30,9 @@ def create_app(settings:Settings|None=None, services=None):
                     db.execute(update(RunRow).where(RunRow.state.in_(["queued","running"])).values(
                         state="failed",updated_at=utcnow(),result={"warnings":["Previous run interrupted by backend restart. Create a new assessment."]}))
                     db.commit()
-        except Exception:
+        except Exception as exc:
+            event("startup_database_check_failed", error_type=type(exc).__name__)
             # /health will return 503; no schema created implicitly.
-            pass
         yield
         engine.dispose()
 
@@ -41,7 +43,9 @@ def create_app(settings:Settings|None=None, services=None):
     app.state.session_factory=factory
     app.state.graph=graph
     app.add_middleware(CORSMiddleware,allow_origins=settings.origins,allow_methods=["GET","POST","PATCH","OPTIONS"],
-        allow_headers=["Content-Type","X-Viyora-Session","Idempotency-Key"])
+        allow_headers=["Content-Type","X-Viyora-Session","Idempotency-Key"],
+        expose_headers=["X-Request-ID"])
+    app.middleware("http")(request_observation)
     app.include_router(router)
     return app
 
