@@ -77,13 +77,6 @@
     "constraints": [
       {
         "columns": [
-          "profile_id"
-        ],
-        "name": null,
-        "type": "ForeignKeyConstraint"
-      },
-      {
-        "columns": [
           "run_id"
         ],
         "name": null,
@@ -96,6 +89,13 @@
         ],
         "name": "uq_owner_idempotency",
         "type": "UniqueConstraint"
+      },
+      {
+        "columns": [
+          "profile_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
       }
     ],
     "foreign_keys": [
@@ -105,6 +105,13 @@
       }
     ],
     "indexes": [
+      {
+        "columns": [
+          "owner_hash"
+        ],
+        "name": "ix_assessment_runs_owner_hash",
+        "unique": false
+      },
       {
         "columns": [
           "state"
@@ -117,13 +124,6 @@
           "profile_id"
         ],
         "name": "ix_assessment_runs_profile_id",
-        "unique": false
-      },
-      {
-        "columns": [
-          "owner_hash"
-        ],
-        "name": "ix_assessment_runs_owner_hash",
         "unique": false
       }
     ]
@@ -176,10 +176,11 @@
     "constraints": [
       {
         "columns": [
-          "chunk_id"
+          "source_id",
+          "chunk_index"
         ],
-        "name": null,
-        "type": "PrimaryKeyConstraint"
+        "name": "uq_source_chunk",
+        "type": "UniqueConstraint"
       },
       {
         "columns": [
@@ -190,11 +191,10 @@
       },
       {
         "columns": [
-          "source_id",
-          "chunk_index"
+          "chunk_id"
         ],
-        "name": "uq_source_chunk",
-        "type": "UniqueConstraint"
+        "name": null,
+        "type": "PrimaryKeyConstraint"
       }
     ],
     "foreign_keys": [
@@ -410,17 +410,17 @@
     "constraints": [
       {
         "columns": [
-          "source_id"
-        ],
-        "name": null,
-        "type": "ForeignKeyConstraint"
-      },
-      {
-        "columns": [
           "opportunity_id"
         ],
         "name": null,
         "type": "PrimaryKeyConstraint"
+      },
+      {
+        "columns": [
+          "source_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
       }
     ],
     "foreign_keys": [
@@ -520,17 +520,17 @@
     "constraints": [
       {
         "columns": [
-          "source_id"
-        ],
-        "name": null,
-        "type": "ForeignKeyConstraint"
-      },
-      {
-        "columns": [
           "step_id"
         ],
         "name": null,
         "type": "PrimaryKeyConstraint"
+      },
+      {
+        "columns": [
+          "source_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
       }
     ],
     "foreign_keys": [
@@ -559,6 +559,13 @@
     "constraints": [
       {
         "columns": [
+          "evidence_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
+      },
+      {
+        "columns": [
           "rule_id"
         ],
         "name": null,
@@ -571,13 +578,6 @@
         ],
         "name": null,
         "type": "PrimaryKeyConstraint"
-      },
-      {
-        "columns": [
-          "evidence_id"
-        ],
-        "name": null,
-        "type": "ForeignKeyConstraint"
       }
     ],
     "foreign_keys": [
@@ -715,18 +715,18 @@
     "constraints": [
       {
         "columns": [
+          "source_id"
+        ],
+        "name": null,
+        "type": "PrimaryKeyConstraint"
+      },
+      {
+        "columns": [
           "canonical_url",
           "sha256"
         ],
         "name": "uq_source_version",
         "type": "UniqueConstraint"
-      },
-      {
-        "columns": [
-          "source_id"
-        ],
-        "name": null,
-        "type": "PrimaryKeyConstraint"
       }
     ],
     "foreign_keys": [],
