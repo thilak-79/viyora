@@ -10,6 +10,7 @@ from app.agents.graph import build_graph
 from app.integrations.demo import DemoServices
 from app.integrations.live import LiveServices
 from app.observability import configure_events, request_observation, event
+from app.security import AssessmentLimiter
 
 def create_app(settings:Settings|None=None, services=None):
     settings=settings or Settings()
@@ -37,13 +38,17 @@ def create_app(settings:Settings|None=None, services=None):
         engine.dispose()
 
     app=FastAPI(title="Viyora API",version="0.1.0",lifespan=lifespan,
-        description="Agentic workflow and typed contracts. DEMO mode uses synthetic examples only.")
+        description="Agentic workflow and typed contracts. DEMO mode uses synthetic examples only.",
+        docs_url="/docs" if settings.app_env == "local" else None,
+        redoc_url="/redoc" if settings.app_env == "local" else None,
+        openapi_url="/openapi.json" if settings.app_env == "local" else None)
     app.state.settings=settings
     app.state.engine=engine
     app.state.session_factory=factory
     app.state.graph=graph
+    app.state.assessment_limiter = AssessmentLimiter(settings.assessment_rate_per_minute)
     app.add_middleware(CORSMiddleware,allow_origins=settings.origins,allow_methods=["GET","POST","PATCH","OPTIONS"],
-        allow_headers=["Content-Type","X-Viyora-Session","Idempotency-Key"],
+        allow_headers=["Content-Type","X-Viyora-Session","Idempotency-Key","Authorization"],
         expose_headers=["X-Request-ID"])
     app.middleware("http")(request_observation)
     app.include_router(router)
