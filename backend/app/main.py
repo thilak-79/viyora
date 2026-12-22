@@ -11,6 +11,7 @@ from app.integrations.demo import DemoServices
 from app.integrations.live import LiveServices
 from app.observability import configure_events, request_observation, event
 from app.security import AssessmentLimiter
+from app.deployment import verify_deployment
 
 def create_app(settings:Settings|None=None, services=None):
     settings=settings or Settings()
@@ -26,6 +27,8 @@ def create_app(settings:Settings|None=None, services=None):
         # Interrupted work is marked failed on service start, Never run this recovery
         # simultaneously with a second worker. Durable queue required for production.
         try:
+            if settings.app_env == "deployment":
+                verify_deployment(engine)
             if "assessment_runs" in inspect(engine).get_table_names():
                 with factory() as db:
                     db.execute(update(RunRow).where(RunRow.state.in_(["queued","running"])).values(
@@ -33,6 +36,9 @@ def create_app(settings:Settings|None=None, services=None):
                     db.commit()
         except Exception as exc:
             event("startup_database_check_failed", error_type=type(exc).__name__)
+            if settings.app_env == "deployment":
+                engine.dispose()
+                raise RuntimeError("Deployment database startup check failed") from None
             # /health will return 503; no schema created implicitly.
         yield
         engine.dispose()
