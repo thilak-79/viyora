@@ -1,0 +1,2 @@
+{"doc1": [["registered","eq","true"],["years_operating","gte","2"],["capital_lkr","gte","500000"]],
+ "doc2": [["registered","eq","true"],["documents","contains","nic"]]}
