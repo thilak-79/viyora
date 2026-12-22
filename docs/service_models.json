@@ -1,0 +1,827 @@
+{
+  "BusinessProfile": {
+    "additionalProperties": false,
+    "properties": {
+      "business_name": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Business Name"
+      },
+      "sector": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Sector",
+        "type": "string"
+      },
+      "idea": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "title": "Idea",
+        "type": "string"
+      },
+      "district": {
+        "anyOf": [
+          {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "District"
+      },
+      "business_stage": {
+        "enum": [
+          "idea",
+          "operating"
+        ],
+        "title": "Business Stage",
+        "type": "string"
+      },
+      "registered": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Registered"
+      },
+      "capital_lkr": {
+        "anyOf": [
+          {
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Capital Lkr"
+      },
+      "loan_request_lkr": {
+        "anyOf": [
+          {
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Loan Request Lkr"
+      },
+      "monthly_revenue_lkr": {
+        "anyOf": [
+          {
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Monthly Revenue Lkr"
+      },
+      "monthly_cost_lkr": {
+        "anyOf": [
+          {
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Monthly Cost Lkr"
+      },
+      "years_operating": {
+        "anyOf": [
+          {
+            "maximum": 300,
+            "minimum": 0,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Years Operating"
+      },
+      "documents": {
+        "anyOf": [
+          {
+            "items": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Documents"
+      },
+      "profile_id": {
+        "format": "uuid",
+        "title": "Profile Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "sector",
+      "idea",
+      "business_stage",
+      "profile_id"
+    ],
+    "title": "BusinessProfile",
+    "type": "object"
+  },
+  "DiscoveryPlan": {
+    "additionalProperties": false,
+    "properties": {
+      "loan_query": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Loan Query",
+        "type": "string"
+      },
+      "tender_query": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Tender Query",
+        "type": "string"
+      }
+    },
+    "required": [
+      "loan_query",
+      "tender_query"
+    ],
+    "title": "DiscoveryPlan",
+    "type": "object"
+  },
+  "Opportunity": {
+    "$defs": {
+      "Evidence": {
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "source_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Source Id",
+            "type": "string"
+          },
+          "source_url": {
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Source Url",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Page"
+          },
+          "quote": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Quote",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "format": "date-time",
+            "title": "Retrieved At",
+            "type": "string"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Section"
+          }
+        },
+        "required": [
+          "evidence_id",
+          "source_id",
+          "source_url",
+          "quote",
+          "retrieved_at"
+        ],
+        "title": "Evidence",
+        "type": "object"
+      },
+      "Rule": {
+        "additionalProperties": false,
+        "properties": {
+          "rule_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "field": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Field",
+            "type": "string"
+          },
+          "operator": {
+            "enum": [
+              "eq",
+              "gte",
+              "lte",
+              "in",
+              "contains",
+              "document_present",
+              "review_required"
+            ],
+            "title": "Operator",
+            "type": "string"
+          },
+          "expected": {
+            "title": "Expected"
+          },
+          "mandatory": {
+            "default": true,
+            "title": "Mandatory",
+            "type": "boolean"
+          },
+          "evidence_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Evidence Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rule_id",
+          "field",
+          "operator",
+          "expected",
+          "evidence_ids"
+        ],
+        "title": "Rule",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "opportunity_id": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "title": "Opportunity Id",
+        "type": "string"
+      },
+      "type": {
+        "enum": [
+          "loan",
+          "tender"
+        ],
+        "title": "Type",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "provider": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Provider",
+        "type": "string"
+      },
+      "state": {
+        "enum": [
+          "active",
+          "closed",
+          "unknown"
+        ],
+        "title": "State",
+        "type": "string"
+      },
+      "deadline_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Deadline At"
+      },
+      "rules": {
+        "items": {
+          "$ref": "#/$defs/Rule"
+        },
+        "maxItems": 100,
+        "title": "Rules",
+        "type": "array"
+      },
+      "evidence": {
+        "items": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "maxItems": 200,
+        "minItems": 1,
+        "title": "Evidence",
+        "type": "array"
+      },
+      "is_demo": {
+        "default": false,
+        "title": "Is Demo",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "opportunity_id",
+      "type",
+      "title",
+      "provider",
+      "state",
+      "evidence"
+    ],
+    "title": "Opportunity",
+    "type": "object"
+  },
+  "EligibilityResult": {
+    "$defs": {
+      "RuleCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "rule_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "unknown",
+              "review_required"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "evidence_ids": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "type": "string"
+            },
+            "title": "Evidence Ids",
+            "type": "array"
+          },
+          "actual": {
+            "default": null,
+            "title": "Actual"
+          },
+          "expected": {
+            "default": null,
+            "title": "Expected"
+          }
+        },
+        "required": [
+          "rule_id",
+          "status",
+          "reason",
+          "evidence_ids"
+        ],
+        "title": "RuleCheck",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "opportunity_id": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_-]+$",
+        "title": "Opportunity Id",
+        "type": "string"
+      },
+      "status": {
+        "enum": [
+          "potentially_eligible",
+          "potentially_ineligible",
+          "insufficient_information",
+          "closed"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "checks": {
+        "items": {
+          "$ref": "#/$defs/RuleCheck"
+        },
+        "title": "Checks",
+        "type": "array"
+      },
+      "missing_documents": {
+        "items": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": "Missing Documents",
+        "type": "array"
+      },
+      "warnings": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Warnings",
+        "type": "array"
+      }
+    },
+    "required": [
+      "opportunity_id",
+      "status"
+    ],
+    "title": "EligibilityResult",
+    "type": "object"
+  },
+  "FinanceInput": {
+    "additionalProperties": false,
+    "properties": {
+      "principal_lkr": {
+        "exclusiveMinimum": 0,
+        "maximum": 1000000000000,
+        "title": "Principal Lkr",
+        "type": "integer"
+      },
+      "annual_interest_rate_pct": {
+        "maximum": 100,
+        "minimum": 0,
+        "title": "Annual Interest Rate Pct",
+        "type": "number"
+      },
+      "months": {
+        "maximum": 600,
+        "minimum": 1,
+        "title": "Months",
+        "type": "integer"
+      },
+      "monthly_revenue_lkr": {
+        "anyOf": [
+          {
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Monthly Revenue Lkr"
+      },
+      "monthly_cost_lkr": {
+        "anyOf": [
+          {
+            "maximum": 1000000000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Monthly Cost Lkr"
+      }
+    },
+    "required": [
+      "principal_lkr",
+      "annual_interest_rate_pct",
+      "months"
+    ],
+    "title": "FinanceInput",
+    "type": "object"
+  },
+  "FinanceResult": {
+    "$defs": {
+      "FinanceInput": {
+        "additionalProperties": false,
+        "properties": {
+          "principal_lkr": {
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000000,
+            "title": "Principal Lkr",
+            "type": "integer"
+          },
+          "annual_interest_rate_pct": {
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Annual Interest Rate Pct",
+            "type": "number"
+          },
+          "months": {
+            "maximum": 600,
+            "minimum": 1,
+            "title": "Months",
+            "type": "integer"
+          },
+          "monthly_revenue_lkr": {
+            "anyOf": [
+              {
+                "maximum": 1000000000000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Monthly Revenue Lkr"
+          },
+          "monthly_cost_lkr": {
+            "anyOf": [
+              {
+                "maximum": 1000000000000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Monthly Cost Lkr"
+          }
+        },
+        "required": [
+          "principal_lkr",
+          "annual_interest_rate_pct",
+          "months"
+        ],
+        "title": "FinanceInput",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "assumptions": {
+        "$ref": "#/$defs/FinanceInput"
+      },
+      "monthly_payment_lkr": {
+        "title": "Monthly Payment Lkr",
+        "type": "string"
+      },
+      "total_interest_lkr": {
+        "title": "Total Interest Lkr",
+        "type": "string"
+      },
+      "monthly_cash_flow_after_payment_lkr": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Monthly Cash Flow After Payment Lkr"
+      },
+      "disclaimer": {
+        "default": "Illustrative fixed-rate calculation; not a loan offer or approval.",
+        "title": "Disclaimer",
+        "type": "string"
+      }
+    },
+    "required": [
+      "assumptions",
+      "monthly_payment_lkr",
+      "total_interest_lkr"
+    ],
+    "title": "FinanceResult",
+    "type": "object"
+  },
+  "ContextResult": {
+    "$defs": {
+      "Competitor": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "category": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Category",
+            "type": "string"
+          },
+          "lat": {
+            "maximum": 90,
+            "minimum": -90,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180,
+            "minimum": -180,
+            "title": "Lon",
+            "type": "number"
+          },
+          "source_url": {
+            "format": "uri",
+            "maxLength": 2083,
+            "minLength": 1,
+            "title": "Source Url",
+            "type": "string"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Retrieved At"
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "lat",
+          "lon",
+          "source_url"
+        ],
+        "title": "Competitor",
+        "type": "object"
+      },
+      "ReadinessStep": {
+        "additionalProperties": false,
+        "properties": {
+          "step_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Step Id",
+            "type": "string"
+          },
+          "action": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Action",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "completed",
+              "missing",
+              "needs_review"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "format": "uri",
+                "maxLength": 2083,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Url"
+          },
+          "retrieved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Retrieved At"
+          }
+        },
+        "required": [
+          "step_id",
+          "action",
+          "state"
+        ],
+        "title": "ReadinessStep",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "readiness": {
+        "items": {
+          "$ref": "#/$defs/ReadinessStep"
+        },
+        "title": "Readiness",
+        "type": "array"
+      },
+      "competitors": {
+        "items": {
+          "$ref": "#/$defs/Competitor"
+        },
+        "title": "Competitors",
+        "type": "array"
+      },
+      "warnings": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Warnings",
+        "type": "array"
+      }
+    },
+    "title": "ContextResult",
+    "type": "object"
+  }
+}
