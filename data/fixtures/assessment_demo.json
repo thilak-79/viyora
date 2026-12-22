@@ -1,0 +1,217 @@
+{
+  "run_id": "c5f1911d-6ed9-44ba-b60b-70a12b11ac51",
+  "profile_id": "1daf6f88-2270-4bd8-98c1-3c59a80a6c17",
+  "state": "completed",
+  "data_mode": "demo",
+  "results": [
+    {
+      "opportunity_id": "demo_loan",
+      "status": "potentially_ineligible",
+      "checks": [
+        {
+          "rule_id": "demo_loan_r1",
+          "status": "fail",
+          "reason": "Synthetic check: registered is fail.",
+          "evidence_ids": [
+            "demo_loan_ev1"
+          ],
+          "actual": false,
+          "expected": true
+        },
+        {
+          "rule_id": "demo_loan_r2",
+          "status": "pass",
+          "reason": "Synthetic check: documents is pass.",
+          "evidence_ids": [
+            "demo_loan_ev2"
+          ],
+          "actual": [
+            "business_plan"
+          ],
+          "expected": "business_plan"
+        }
+      ],
+      "missing_documents": [
+        "business_registration"
+      ],
+      "warnings": [
+        "Synthetic logic only. No conclusion about a real loan or tender.",
+        "Opportunity availability is unknown; verify with the issuer."
+      ]
+    },
+    {
+      "opportunity_id": "demo_tender",
+      "status": "potentially_ineligible",
+      "checks": [
+        {
+          "rule_id": "demo_tender_r1",
+          "status": "fail",
+          "reason": "Synthetic check: registered is fail.",
+          "evidence_ids": [
+            "demo_tender_ev1"
+          ],
+          "actual": false,
+          "expected": true
+        },
+        {
+          "rule_id": "demo_tender_r2",
+          "status": "fail",
+          "reason": "Synthetic check: documents is fail.",
+          "evidence_ids": [
+            "demo_tender_ev2"
+          ],
+          "actual": [
+            "business_plan"
+          ],
+          "expected": "supplier_registration"
+        }
+      ],
+      "missing_documents": [
+        "business_registration",
+        "supplier_registration"
+      ],
+      "warnings": [
+        "Synthetic logic only. No conclusion about a real loan or tender.",
+        "Opportunity availability is unknown; verify with the issuer."
+      ]
+    }
+  ],
+  "opportunities": [
+    {
+      "opportunity_id": "demo_loan",
+      "type": "loan",
+      "title": "DEMO: fictional SME loan",
+      "provider": "Fictional Demo Provider",
+      "state": "unknown",
+      "deadline_at": null,
+      "rules": [
+        {
+          "rule_id": "demo_loan_r1",
+          "field": "registered",
+          "operator": "eq",
+          "expected": true,
+          "mandatory": true,
+          "evidence_ids": [
+            "demo_loan_ev1"
+          ]
+        },
+        {
+          "rule_id": "demo_loan_r2",
+          "field": "documents",
+          "operator": "document_present",
+          "expected": "business_plan",
+          "mandatory": true,
+          "evidence_ids": [
+            "demo_loan_ev2"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "demo_loan_ev1",
+          "source_id": "demo_loan_source",
+          "source_url": "https://example.invalid/demo_loan",
+          "page": 1,
+          "quote": "SYNTHETIC FIXTURE: Registration required.",
+          "retrieved_at": "2026-12-21T00:00:00Z",
+          "section": null
+        },
+        {
+          "evidence_id": "demo_loan_ev2",
+          "source_id": "demo_loan_source",
+          "source_url": "https://example.invalid/demo_loan",
+          "page": 1,
+          "quote": "SYNTHETIC FIXTURE: business_plan required.",
+          "retrieved_at": "2026-12-21T00:00:00Z",
+          "section": null
+        }
+      ],
+      "is_demo": true
+    },
+    {
+      "opportunity_id": "demo_tender",
+      "type": "tender",
+      "title": "DEMO: fictional supplier tender",
+      "provider": "Fictional Demo Provider",
+      "state": "unknown",
+      "deadline_at": null,
+      "rules": [
+        {
+          "rule_id": "demo_tender_r1",
+          "field": "registered",
+          "operator": "eq",
+          "expected": true,
+          "mandatory": true,
+          "evidence_ids": [
+            "demo_tender_ev1"
+          ]
+        },
+        {
+          "rule_id": "demo_tender_r2",
+          "field": "documents",
+          "operator": "document_present",
+          "expected": "supplier_registration",
+          "mandatory": true,
+          "evidence_ids": [
+            "demo_tender_ev2"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "demo_tender_ev1",
+          "source_id": "demo_tender_source",
+          "source_url": "https://example.invalid/demo_tender",
+          "page": 1,
+          "quote": "SYNTHETIC FIXTURE: Registration required.",
+          "retrieved_at": "2026-12-21T00:00:00Z",
+          "section": null
+        },
+        {
+          "evidence_id": "demo_tender_ev2",
+          "source_id": "demo_tender_source",
+          "source_url": "https://example.invalid/demo_tender",
+          "page": 1,
+          "quote": "SYNTHETIC FIXTURE: supplier_registration required.",
+          "retrieved_at": "2026-12-21T00:00:00Z",
+          "section": null
+        }
+      ],
+      "is_demo": true
+    }
+  ],
+  "financial_scenarios": [
+    {
+      "assumptions": {
+        "principal_lkr": 120000,
+        "annual_interest_rate_pct": 0.0,
+        "months": 12,
+        "monthly_revenue_lkr": 80000,
+        "monthly_cost_lkr": 45000
+      },
+      "monthly_payment_lkr": "10000.00",
+      "total_interest_lkr": "0.00",
+      "monthly_cash_flow_after_payment_lkr": "25000.00",
+      "disclaimer": "Illustrative fixed-rate calculation; not a loan offer or approval."
+    }
+  ],
+  "readiness": [],
+  "competitors": [],
+  "warnings": [
+    "DEMO MODE: synthetic opportunities and rules; not real financing or tender advice.",
+    "DEMO ONLY: no verified competitor or regulatory data connected."
+  ],
+  "trace": [
+    "plan_discovery",
+    "discover",
+    "validate_evidence",
+    "verify_eligibility",
+    "financial_scenario",
+    "business_context",
+    "compose_report"
+  ],
+  "planner": "deterministic-v1",
+  "created_at": "2026-12-22T03:19:37.738973Z",
+  "updated_at": "2026-12-22T03:19:37.745794Z",
+  "disclaimer": "Preliminary decision support only. Verify terms and eligibility with the relevant issuing authority."
+}

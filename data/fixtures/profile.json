@@ -1,0 +1,13 @@
+{
+  "idea": "Start a fictional bakery supplying local shops",
+  "sector": "bakery",
+  "district": "Kandy",
+  "business_stage": "idea",
+  "registered": false,
+  "capital_lkr": 500000,
+  "loan_request_lkr": 800000,
+  "monthly_revenue_lkr": null,
+  "monthly_cost_lkr": null,
+  "years_operating": 0,
+  "documents": ["business_plan"]
+}

@@ -1,0 +1,7 @@
+participant,task_id,method,minutes,answer_correct
+P1,T1,manual,60,1
+P2,T1,manual,90,0
+P3,T1,manual,75,1
+P1,T2,viyora,12,1
+P2,T2,viyora,15,1
+P3,T2,viyora,10,1

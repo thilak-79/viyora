@@ -1,0 +1,8 @@
+[
+  {"step_id": "reg_01", "action": "Check registration route for your business type",
+   "applies_if": {"registered": [false, null]}, "institution": "TODO_VERIFY",
+   "source_url": null, "retrieved_at": null},
+  {"step_id": "lic_01", "action": "Check local authority trade licence requirement",
+   "applies_if": {}, "institution": "TODO_VERIFY",
+   "source_url": null, "retrieved_at": null}
+]

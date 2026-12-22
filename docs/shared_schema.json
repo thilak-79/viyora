@@ -1,0 +1,735 @@
+{
+  "assessment_runs": {
+    "columns": [
+      {
+        "name": "run_id",
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR(36)"
+      },
+      {
+        "name": "owner_hash",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(64)"
+      },
+      {
+        "name": "profile_id",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(36)"
+      },
+      {
+        "name": "profile_snapshot",
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSON"
+      },
+      {
+        "name": "scenario",
+        "nullable": true,
+        "primary_key": false,
+        "type": "JSON"
+      },
+      {
+        "name": "state",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(20)"
+      },
+      {
+        "name": "data_mode",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(10)"
+      },
+      {
+        "name": "idempotency_key",
+        "nullable": true,
+        "primary_key": false,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "request_hash",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(64)"
+      },
+      {
+        "name": "result",
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSON"
+      },
+      {
+        "name": "created_at",
+        "nullable": false,
+        "primary_key": false,
+        "type": "DATETIME"
+      },
+      {
+        "name": "updated_at",
+        "nullable": false,
+        "primary_key": false,
+        "type": "DATETIME"
+      }
+    ],
+    "constraints": [
+      {
+        "columns": [
+          "run_id"
+        ],
+        "name": null,
+        "type": "PrimaryKeyConstraint"
+      },
+      {
+        "columns": [
+          "owner_hash",
+          "idempotency_key"
+        ],
+        "name": "uq_owner_idempotency",
+        "type": "UniqueConstraint"
+      },
+      {
+        "columns": [
+          "profile_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "profile_id",
+        "references": "profiles.profile_id"
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "owner_hash"
+        ],
+        "name": "ix_assessment_runs_owner_hash",
+        "unique": false
+      },
+      {
+        "columns": [
+          "state"
+        ],
+        "name": "ix_assessment_runs_state",
+        "unique": false
+      },
+      {
+        "columns": [
+          "profile_id"
+        ],
+        "name": "ix_assessment_runs_profile_id",
+        "unique": false
+      }
+    ]
+  },
+  "chunks": {
+    "columns": [
+      {
+        "name": "chunk_id",
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "source_id",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "page",
+        "nullable": true,
+        "primary_key": false,
+        "type": "INTEGER"
+      },
+      {
+        "name": "section",
+        "nullable": true,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      {
+        "name": "chunk_index",
+        "nullable": false,
+        "primary_key": false,
+        "type": "INTEGER"
+      },
+      {
+        "name": "text",
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      {
+        "name": "embedding_model",
+        "nullable": true,
+        "primary_key": false,
+        "type": "VARCHAR(200)"
+      }
+    ],
+    "constraints": [
+      {
+        "columns": [
+          "source_id",
+          "chunk_index"
+        ],
+        "name": "uq_source_chunk",
+        "type": "UniqueConstraint"
+      },
+      {
+        "columns": [
+          "source_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
+      },
+      {
+        "columns": [
+          "chunk_id"
+        ],
+        "name": null,
+        "type": "PrimaryKeyConstraint"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "source_id",
+        "references": "sources.source_id"
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "source_id"
+        ],
+        "name": "ix_chunks_source_id",
+        "unique": false
+      }
+    ]
+  },
+  "competitor_records": {
+    "columns": [
+      {
+        "name": "record_id",
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "external_id",
+        "nullable": true,
+        "primary_key": false,
+        "type": "VARCHAR(200)"
+      },
+      {
+        "name": "name",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(200)"
+      },
+      {
+        "name": "category",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(200)"
+      },
+      {
+        "name": "lat",
+        "nullable": false,
+        "primary_key": false,
+        "type": "FLOAT"
+      },
+      {
+        "name": "lon",
+        "nullable": false,
+        "primary_key": false,
+        "type": "FLOAT"
+      },
+      {
+        "name": "source_url",
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      {
+        "name": "retrieved_at",
+        "nullable": false,
+        "primary_key": false,
+        "type": "DATETIME"
+      }
+    ],
+    "constraints": [
+      {
+        "columns": [
+          "record_id"
+        ],
+        "name": null,
+        "type": "PrimaryKeyConstraint"
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": []
+  },
+  "evidence": {
+    "columns": [
+      {
+        "name": "evidence_id",
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "source_id",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "chunk_id",
+        "nullable": true,
+        "primary_key": false,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "page",
+        "nullable": true,
+        "primary_key": false,
+        "type": "INTEGER"
+      },
+      {
+        "name": "section",
+        "nullable": true,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      {
+        "name": "quote",
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      {
+        "name": "retrieved_at",
+        "nullable": false,
+        "primary_key": false,
+        "type": "DATETIME"
+      }
+    ],
+    "constraints": [
+      {
+        "columns": [
+          "chunk_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
+      },
+      {
+        "columns": [
+          "evidence_id"
+        ],
+        "name": null,
+        "type": "PrimaryKeyConstraint"
+      },
+      {
+        "columns": [
+          "source_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "chunk_id",
+        "references": "chunks.chunk_id"
+      },
+      {
+        "column": "source_id",
+        "references": "sources.source_id"
+      }
+    ],
+    "indexes": []
+  },
+  "opportunities": {
+    "columns": [
+      {
+        "name": "opportunity_id",
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "source_id",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "type",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(10)"
+      },
+      {
+        "name": "title",
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      {
+        "name": "provider",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(200)"
+      },
+      {
+        "name": "state",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(15)"
+      },
+      {
+        "name": "deadline_at",
+        "nullable": true,
+        "primary_key": false,
+        "type": "DATETIME"
+      },
+      {
+        "name": "terms",
+        "nullable": true,
+        "primary_key": false,
+        "type": "JSON"
+      }
+    ],
+    "constraints": [
+      {
+        "columns": [
+          "opportunity_id"
+        ],
+        "name": null,
+        "type": "PrimaryKeyConstraint"
+      },
+      {
+        "columns": [
+          "source_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "source_id",
+        "references": "sources.source_id"
+      }
+    ],
+    "indexes": []
+  },
+  "profiles": {
+    "columns": [
+      {
+        "name": "profile_id",
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR(36)"
+      },
+      {
+        "name": "owner_hash",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(64)"
+      },
+      {
+        "name": "facts",
+        "nullable": false,
+        "primary_key": false,
+        "type": "JSON"
+      },
+      {
+        "name": "created_at",
+        "nullable": false,
+        "primary_key": false,
+        "type": "DATETIME"
+      },
+      {
+        "name": "updated_at",
+        "nullable": false,
+        "primary_key": false,
+        "type": "DATETIME"
+      }
+    ],
+    "constraints": [
+      {
+        "columns": [
+          "profile_id"
+        ],
+        "name": null,
+        "type": "PrimaryKeyConstraint"
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": [
+      {
+        "columns": [
+          "owner_hash"
+        ],
+        "name": "ix_profiles_owner_hash",
+        "unique": false
+      }
+    ]
+  },
+  "readiness_sources": {
+    "columns": [
+      {
+        "name": "step_id",
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "source_id",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "applicability",
+        "nullable": true,
+        "primary_key": false,
+        "type": "JSON"
+      },
+      {
+        "name": "action",
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      {
+        "name": "last_verified_at",
+        "nullable": true,
+        "primary_key": false,
+        "type": "DATETIME"
+      }
+    ],
+    "constraints": [
+      {
+        "columns": [
+          "step_id"
+        ],
+        "name": null,
+        "type": "PrimaryKeyConstraint"
+      },
+      {
+        "columns": [
+          "source_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "source_id",
+        "references": "sources.source_id"
+      }
+    ],
+    "indexes": []
+  },
+  "rule_evidence": {
+    "columns": [
+      {
+        "name": "rule_id",
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "evidence_id",
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR(128)"
+      }
+    ],
+    "constraints": [
+      {
+        "columns": [
+          "evidence_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
+      },
+      {
+        "columns": [
+          "rule_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
+      },
+      {
+        "columns": [
+          "rule_id",
+          "evidence_id"
+        ],
+        "name": null,
+        "type": "PrimaryKeyConstraint"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "rule_id",
+        "references": "rules.rule_id"
+      },
+      {
+        "column": "evidence_id",
+        "references": "evidence.evidence_id"
+      }
+    ],
+    "indexes": []
+  },
+  "rules": {
+    "columns": [
+      {
+        "name": "rule_id",
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "opportunity_id",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "field",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(200)"
+      },
+      {
+        "name": "operator",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(30)"
+      },
+      {
+        "name": "expected",
+        "nullable": true,
+        "primary_key": false,
+        "type": "JSON"
+      },
+      {
+        "name": "mandatory",
+        "nullable": false,
+        "primary_key": false,
+        "type": "BOOLEAN"
+      }
+    ],
+    "constraints": [
+      {
+        "columns": [
+          "rule_id"
+        ],
+        "name": null,
+        "type": "PrimaryKeyConstraint"
+      },
+      {
+        "columns": [
+          "opportunity_id"
+        ],
+        "name": null,
+        "type": "ForeignKeyConstraint"
+      }
+    ],
+    "foreign_keys": [
+      {
+        "column": "opportunity_id",
+        "references": "opportunities.opportunity_id"
+      }
+    ],
+    "indexes": []
+  },
+  "sources": {
+    "columns": [
+      {
+        "name": "source_id",
+        "nullable": false,
+        "primary_key": true,
+        "type": "VARCHAR(128)"
+      },
+      {
+        "name": "canonical_url",
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      {
+        "name": "title",
+        "nullable": false,
+        "primary_key": false,
+        "type": "TEXT"
+      },
+      {
+        "name": "publisher",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(200)"
+      },
+      {
+        "name": "sha256",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(64)"
+      },
+      {
+        "name": "retrieved_at",
+        "nullable": false,
+        "primary_key": false,
+        "type": "DATETIME"
+      },
+      {
+        "name": "effective_date",
+        "nullable": true,
+        "primary_key": false,
+        "type": "DATETIME"
+      },
+      {
+        "name": "status",
+        "nullable": false,
+        "primary_key": false,
+        "type": "VARCHAR(30)"
+      },
+      {
+        "name": "file_type",
+        "nullable": true,
+        "primary_key": false,
+        "type": "VARCHAR(30)"
+      }
+    ],
+    "constraints": [
+      {
+        "columns": [
+          "source_id"
+        ],
+        "name": null,
+        "type": "PrimaryKeyConstraint"
+      },
+      {
+        "columns": [
+          "canonical_url",
+          "sha256"
+        ],
+        "name": "uq_source_version",
+        "type": "UniqueConstraint"
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": []
+  }
+}
