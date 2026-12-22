@@ -1,0 +1,70 @@
+import hashlib, json
+from datetime import timezone
+from sqlalchemy import select
+from app.db.models import ProfileRow, RunRow, utcnow
+from app.schemas.models import AssessmentResponse, BusinessProfile
+
+def hash_value(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()
+
+def req_hash(data: dict) -> str:
+    return hash_value(json.dumps(data, sort_keys=True, separators=(",",":")))
+
+def find_profile(db, profile_id, owner):
+    return db.scalar(select(ProfileRow).where(ProfileRow.profile_id == str(profile_id), ProfileRow.owner_hash==owner))
+
+def find_run(db, run_id, owner):
+    return db.scalar(select(RunRow).where(RunRow.run_id == str(run_id), RunRow.owner_hash==owner))
+
+def find_idempotent(db, owner, key):
+    return db.scalar(select(RunRow).where(RunRow.owner_hash==owner, RunRow.idempotency_key==key))
+
+def profile_model(row):
+    return BusinessProfile.model_validate({"profile_id":row.profile_id,**row.facts})
+
+def aware(v):
+    return v if v.tzinfo else v.replace(tzinfo=timezone.utc)
+
+def response_model(row):
+    return AssessmentResponse.model_validate({
+        **row.result,
+        "run_id":row.run_id,"profile_id":row.profile_id,"state":row.state,
+        "data_mode":row.data_mode,"created_at":aware(row.created_at),
+        "updated_at":aware(row.updated_at)
+    })
+
+def process_run(run_id, factory, graph):
+    """Runs after 202 response. New DB sessions; never reuse request transaction."""
+    import logging
+    from app.schemas.models import FinanceInput
+    logger = logging.getLogger(__name__)
+    with factory() as db:
+        row = db.get(RunRow, str(run_id))
+        if row is None or row.state != "queued":
+            return
+        row.state="running"
+        row.updated_at=utcnow()
+        db.commit()
+        profile_snapshot=row.profile_snapshot
+        scenario=row.scenario
+    try:
+        init={"profile":BusinessProfile.model_validate(profile_snapshot),
+              "scenario":FinanceInput.model_validate(scenario) if scenario else None,
+              "trace":[],"warnings":[],"failures":[]}
+        final=graph.invoke(init)
+        state=final["state"]
+        result={}
+        for key in ["results","opportunities","financial_scenarios","readiness","competitors"]:
+            result[key]=[x.model_dump(mode="json") for x in final.get(key,[])]
+        result.update({k:final.get(k) for k in ["warnings","trace","planner"]})
+    except Exception:
+        logger.error("Graph run failed: %s",run_id)
+        state="failed"
+        result={"warnings":["Assessment could not be completed. Start a new run."],"trace":[]}
+    with factory() as db:
+        row=db.get(RunRow,str(run_id))
+        if row is not None:
+            row.state=state
+            row.result=result
+            row.updated_at=utcnow()
+            db.commit()
