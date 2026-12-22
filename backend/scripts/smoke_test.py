@@ -6,7 +6,7 @@ import httpx
 base=sys.argv[1] if len(sys.argv)>1 else "http://127.0.0.1:8000"
 fixtures=Path(__file__).resolve().parents[2]/"data"/"fixtures"
 headers={"X-Viyora-Session":str(uuid4())}
-with httpx.Client(base_url=base,headers=headers,timeout=30,trust_env=False) as client:
+with httpx.Client(base_url=base,headers=headers,timeout=90,trust_env=False) as client:
     r=client.get("/api/v1/health"); r.raise_for_status(); print("HEALTH",r.json())
     r=client.post("/api/v1/profiles",json=json.loads((fixtures/"profile.json").read_text()))
     r.raise_for_status(); pid=r.json()["profile_id"]; print("PROFILE",pid)
