@@ -6,6 +6,23 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/live": {
+      "get": {
+        "summary": "Liveness",
+        "description": "Process liveness only, independent of external services.",
+        "operationId": "liveness_api_v1_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "Health",
@@ -26,13 +43,25 @@
       "post": {
         "summary": "Create Profile",
         "operationId": "create_profile_api_v1_profiles_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "X-Viyora-Session",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "X-Viyora-Session"
             }
           }
@@ -75,6 +104,11 @@
       "get": {
         "summary": "Read Profile",
         "operationId": "read_profile_api_v1_profiles__profile_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "profile_id",
@@ -89,9 +123,16 @@
           {
             "name": "X-Viyora-Session",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "X-Viyora-Session"
             }
           }
@@ -122,6 +163,11 @@
       "patch": {
         "summary": "Patch Profile",
         "operationId": "patch_profile_api_v1_profiles__profile_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "profile_id",
@@ -136,9 +182,16 @@
           {
             "name": "X-Viyora-Session",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "X-Viyora-Session"
             }
           }
@@ -181,6 +234,11 @@
       "post": {
         "summary": "Create Run",
         "operationId": "create_run_api_v1_assessments_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -202,9 +260,16 @@
           {
             "name": "X-Viyora-Session",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "X-Viyora-Session"
             }
           }
@@ -247,6 +312,11 @@
       "get": {
         "summary": "Get Run",
         "operationId": "get_run_api_v1_assessments__run_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "run_id",
@@ -261,9 +331,16 @@
           {
             "name": "X-Viyora-Session",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "X-Viyora-Session"
             }
           }
@@ -296,6 +373,11 @@
       "get": {
         "summary": "Opportunity Detail",
         "operationId": "opportunity_detail_api_v1_opportunities__opportunity_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "opportunity_id",
@@ -319,9 +401,16 @@
           {
             "name": "X-Viyora-Session",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "X-Viyora-Session"
             }
           }
@@ -354,6 +443,11 @@
       "get": {
         "summary": "Report",
         "operationId": "report_api_v1_assessments__run_id__report_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "parameters": [
           {
             "name": "run_id",
@@ -368,9 +462,16 @@
           {
             "name": "X-Viyora-Session",
             "in": "header",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
               "title": "X-Viyora-Session"
             }
           }
@@ -544,6 +645,25 @@
               }
             ],
             "title": "Planner"
+          },
+          "node_timings_ms": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Node Timings Ms"
+          },
+          "workflow_duration_ms": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workflow Duration Ms"
           },
           "created_at": {
             "type": "string",
@@ -1631,6 +1751,12 @@
           "type"
         ],
         "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
   }

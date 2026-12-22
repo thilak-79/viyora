@@ -19,14 +19,19 @@ router=APIRouter(prefix="/api/v1")
 Owner=Annotated[str,Depends(owner_hash)]
 DB=Annotated[Session,Depends(db_session)]
 
+@router.get("/live")
+def liveness():
+    """Process liveness only, independent of external services."""
+    return {"status": "ok"}
+
 @router.get("/health")
 def health(request:Request):
     try:
         engine=request.app.state.engine
         with engine.connect() as conn:
             conn.execute(text("SELECT 1"))
-        if not {"profiles","assessment_runs"} <= set(inspect(engine).get_table_names()):
-            raise RuntimeError("Missing database tables")
+            if not {"profiles","assessment_runs"} <= set(inspect(conn).get_table_names()):
+                raise RuntimeError("Missing database tables")
         return {"status":"ok","database":"ready","data_mode":request.app.state.settings.data_mode,
                 "llm_planner_configured":request.app.state.settings.llm_enabled}
     except Exception:

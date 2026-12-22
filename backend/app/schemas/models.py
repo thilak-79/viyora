@@ -172,6 +172,8 @@ class AssessmentResponse(Contract):
     warnings: list[str] = Field(default_factory=list)
     trace: list[str] = Field(default_factory=list)
     planner: str | None = None
+    node_timings_ms: dict[str, float] = Field(default_factory=dict)
+    workflow_duration_ms: float | None = Field(default=None, ge=0)
     created_at: AwareDatetime
     updated_at: AwareDatetime
     disclaimer: str = "Preliminary decision support only. Verify terms and eligibility with the relevant issuing authority."
