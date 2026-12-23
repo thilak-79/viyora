@@ -6,14 +6,20 @@ from decimal import Decimal, ROUND_HALF_UP, localcontext
 from app.schemas.models import FinanceInput, FinanceResult
 
 
+
 def format_money(value: Decimal) -> str:
-    """Format monetary values to two decimal places."""
-    return str(
-        value.quantize(
-            Decimal("0.01"),
-            rounding=ROUND_HALF_UP,
-        )
+    """Format monetary values without negative zero."""
+
+    rounded = value.quantize(
+        Decimal("0.01"),
+        rounding=ROUND_HALF_UP,
     )
+
+    if rounded.is_zero():
+        rounded = rounded.copy_abs()
+
+    return str(rounded)
+
 
 
 def calculate(scenario: FinanceInput) -> FinanceResult:

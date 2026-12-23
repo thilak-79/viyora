@@ -133,13 +133,17 @@ def capital_requirement(
 
 # 4. Monthly cash-flow projection
 
+
 def project_cash_flow(
     opening_cash: Decimal,
     monthly_revenue: Decimal,
     monthly_cost: Decimal,
     monthly_payment: Decimal,
     months: int,
+    *,
+    loan_months: int | None = None,
 ) -> list[Decimal]:
+    """Project cash balances with optional loan maturity."""
 
     validate_nonnegative(
         opening_cash=opening_cash,
@@ -150,15 +154,21 @@ def project_cash_flow(
 
     validate_months(months)
 
-    net_cash = (
-        monthly_revenue
-        - monthly_cost
-        - monthly_payment
-    )
+    if loan_months is None:
+        loan_months = months
+    else:
+        validate_months(loan_months, minimum=0)
+
+    operating_cash = monthly_revenue - monthly_cost
 
     return [
-        (opening_cash + net_cash * month).quantize(
-            CENT, rounding=ROUND_HALF_UP
+        (
+            opening_cash
+            + operating_cash * month
+            - monthly_payment * min(month, loan_months)
+        ).quantize(
+            CENT,
+            rounding=ROUND_HALF_UP,
         )
         for month in range(1, months + 1)
     ]

@@ -178,3 +178,93 @@ are preliminary decision-support information.
 
 They do not constitute bank approval, loan offers,
 tender acceptance or guaranteed business outcomes.
+
+
+
+## Hardening and Boundary Validation
+
+Additional robustness improvements:
+
+- Negative-zero monetary formatting normalization.
+- Loan-maturity-aware cash-flow projections.
+- Validation of malformed document identifiers.
+- Manual review classification for invalid requirements.
+- Financial boundary testing across supported input ranges.
+- Rejection of NaN, infinity and invalid repayment periods.
+
+The project_cash_flow() function supports an optional
+loan_months parameter representing the remaining
+number of loan repayments.
+
+Existing service interfaces remain unchanged.
+
+## Performance Benchmark
+
+Benchmark date: 23 December 2026
+
+### Environment
+
+- CPU: Intel Core i5-1335U (13th Gen)
+- Physical cores: 10
+- Logical processors: 12
+- Reported physical memory: 7.72 GB
+- OS: Windows
+- Python: 3.12.2
+
+### Workload
+
+- Opportunities: 50
+- Rules per opportunity: 100
+- Rules per execution: 5,000
+- Warm-up executions: 3
+- Measured executions: 30
+- Total measured rule evaluations: 150,000
+
+### Measured Results
+
+| Metric | Result |
+|---|---:|
+| Minimum latency | 23.13 ms |
+| Median latency | 27.17 ms |
+| P95 latency | 52.38 ms |
+| Maximum latency | 74.05 ms |
+| Effective throughput | 184,035 rules/sec |
+
+The benchmark measures local eligibility evaluation
+and opportunity ranking using synthetic opportunities
+and preconstructed input models.
+
+It excludes network latency, database operations,
+document retrieval and LLM inference.
+
+These results are hardware-specific and do not
+represent full application response times.
+
+### Reproduce Benchmark
+
+From the backend directory:
+
+    python -m scripts.benchmark_module4
+
+## Latest Test Results
+
+| Test category | Passed |
+|---|---:|
+| Existing backend | 49 |
+| Financial calculation engine | 7 |
+| Advanced financial analysis | 11 |
+| Eligibility verification | 28 |
+| Opportunity ranking | 12 |
+| API integration | 5 |
+| Versioned fixtures | 5 |
+| Hardening tests | 28 |
+| Total | 145 |
+
+Module 4 contributes 96 passing tests.
+
+Full backend suite: 145 passed, 1 skipped.
+
+The skipped test requires PostgreSQL integration.
+
+Independent eligibility classification accuracy
+remains pending reviewed gold-case evaluation.

@@ -11,8 +11,10 @@ from app.schemas.models import (
     RuleCheck,
 )
 
-from app.eligibility.operators import evaluate_rule
-
+from app.eligibility.operators import (
+    evaluate_rule,
+    valid_document_label,
+)
 
 EligibilityStatus = Literal[
     "potentially_eligible",
@@ -114,10 +116,11 @@ def evaluate(
         if (
             rule.operator == "document_present"
             and check.status in ("fail", "unknown")
-            and isinstance(rule.expected, str)
-            and rule.expected.strip()
+            and valid_document_label(rule.expected)
         ):
             missing_documents.append(rule.expected)
+
+
 
     if not any(rule.mandatory for rule in opportunity.rules):
         warnings.append(

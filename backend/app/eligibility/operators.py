@@ -47,6 +47,17 @@ def compatible(actual: Any, expected: Any) -> bool:
     return False
 
 
+def valid_document_label(value: Any) -> bool:
+    """Check whether a document identifier is well formed."""
+
+    return (
+        isinstance(value, str)
+        and 1 <= len(value) <= 200
+        and value == value.strip()
+        and bool(value.strip())
+    )
+
+
 def apply_operator(
     operator: str,
     actual: Any,
@@ -54,12 +65,14 @@ def apply_operator(
 ) -> bool | None:
     """Return True, False, or None for unsupported comparisons."""
 
+    # Equality comparison
     if operator == "eq":
         if not compatible(actual, expected):
             return None
 
         return actual == expected
 
+    # Numerical comparisons
     if operator in ("gte", "lte"):
         if not is_number(actual) or not is_number(expected):
             return None
@@ -69,6 +82,7 @@ def apply_operator(
 
         return actual <= expected
 
+    # Allowed-value membership
     if operator == "in":
         if not isinstance(expected, list) or not expected:
             return None
@@ -81,7 +95,15 @@ def apply_operator(
 
         return actual in expected
 
+    # Document presence and containment
     if operator in ("contains", "document_present"):
+
+        if (
+            operator == "document_present"
+            and not valid_document_label(expected)
+        ):
+            return None
+
         if not isinstance(expected, str) or not expected.strip():
             return None
 
@@ -96,6 +118,7 @@ def apply_operator(
 
         return None
 
+    # Unsupported operator
     return None
 
 
@@ -115,18 +138,30 @@ def evaluate_rule(
 
     status: CheckStatus
 
+    # 1. Explicit manual review
     if rule.operator == "review_required":
         status = "review_required"
         reason = "This requirement needs manual interpretation."
 
+    # 2. Unsupported profile field
     elif not supported_field:
         status = "review_required"
         reason = "The required profile field is unsupported."
 
+    # 3. Validate the document identifier first
+    elif (
+        rule.operator == "document_present"
+        and not valid_document_label(rule.expected)
+    ):
+        status = "review_required"
+        reason = "The required document identifier is invalid."
+
+    # 4. Check for missing applicant information
     elif actual is None:
         status = "unknown"
         reason = f"No information was provided for {rule.field}."
 
+    # 5. Evaluate the requirement
     else:
         matched = apply_operator(
             rule.operator,
