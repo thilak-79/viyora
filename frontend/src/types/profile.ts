@@ -22,15 +22,18 @@ export interface BusinessProfile extends ProfileInput {
 export const SECTORS = [
   'Agriculture & Agribusiness',
   'Apparel & Textiles',
+  'Bakery',
   'Construction & Engineering',
   'Education & Training',
   'Food & Beverage',
+  'Grocery',
   'Healthcare & Wellness',
   'ICT & Software',
   'Logistics & Transport',
   'Manufacturing',
   'Renewable Energy',
   'Retail & E-Commerce',
+  'Tailoring',
   'Tourism & Hospitality',
 ] as const
 
@@ -56,10 +59,54 @@ export const COMMON_DOCUMENTS = [
   'Tax Identification Number (TIN)',
   'Bank Statements (6 Months)',
   'Audited Financial Statements',
-  'Business Plan / Pitch Deck',
+  'Business Plan',
+  'Pitch Deck',
   'NIC / Director Identification',
   'Trade License',
+  'Supplier Registration',
 ] as const
+
+const DOCUMENT_ID_MAP: Record<string, string> = {
+  'Business Registration (BR)': 'business_registration',
+  'Business Plan': 'business_plan',
+  'Supplier Registration': 'supplier_registration',
+}
+
+const DOCUMENT_LABEL_MAP: Record<string, string> =
+  Object.fromEntries(
+    Object.entries(DOCUMENT_ID_MAP).map(
+      ([label, id]) => [id, label],
+    ),
+  )
+
+export function toApiDocuments(
+  documents: string[] | null | undefined,
+): string[] | null | undefined {
+  if (documents == null) return documents
+
+  return documents.map(
+    (document) => DOCUMENT_ID_MAP[document] ?? document,
+  )
+}
+
+export function toProfileDocuments(
+  documents: string[] | null | undefined,
+): string[] | null {
+  if (documents == null) return null
+
+  return documents.map(
+    (document) => DOCUMENT_LABEL_MAP[document] ?? document,
+  )
+}
+
+export function toDisplayProfile(
+  profile: BusinessProfile,
+): BusinessProfile {
+  return {
+    ...profile,
+    documents: toProfileDocuments(profile.documents),
+  }
+}
 
 export const EMPTY_PROFILE_INPUT: ProfileInput = {
   business_name: null,

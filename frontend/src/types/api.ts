@@ -128,6 +128,8 @@ export interface AssessmentResponse {
   warnings: string[]
   trace: string[]
   planner: string | null
+  node_timings_ms?: Record<string, number>
+  workflow_duration_ms?: number | null
   created_at: string
   updated_at: string
   disclaimer: string

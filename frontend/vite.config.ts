@@ -18,5 +18,12 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    maxWorkers: 1,
+    fileParallelism: false,
+  },
+  server: {
+  host: '127.0.0.1',
+  port: 5173,
+  strictPort: true,
   },
 })

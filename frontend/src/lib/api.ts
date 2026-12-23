@@ -7,6 +7,10 @@ import type {
   ProfilePatch,
 } from '@/types/api'
 import type { BusinessProfile, ProfileInput } from '@/types/profile'
+import {
+  toApiDocuments,
+  toDisplayProfile,
+} from '@/types/profile'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:8000'
 const SESSION_STORAGE_KEY = 'viyora_session_id'
@@ -82,17 +86,28 @@ export const apiClient = {
   createProfile: (body: ProfileInput) =>
     requestJson<BusinessProfile>('/api/v1/profiles', {
       method: 'POST',
-      body: JSON.stringify(body),
-    }),
+      body: JSON.stringify({
+        ...body,
+        documents: toApiDocuments(body.documents),
+      }),
+    }).then(toDisplayProfile),
 
   getProfile: (profileId: string) =>
-    requestJson<BusinessProfile>(`/api/v1/profiles/${profileId}`),
+    requestJson<BusinessProfile>(
+      `/api/v1/profiles/${profileId}`,
+    ).then(toDisplayProfile),
 
   patchProfile: (profileId: string, body: ProfilePatch) =>
-    requestJson<BusinessProfile>(`/api/v1/profiles/${profileId}`, {
-      method: 'PATCH',
-      body: JSON.stringify(body),
-    }),
+    requestJson<BusinessProfile>(
+      `/api/v1/profiles/${profileId}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({
+          ...body,
+          documents: toApiDocuments(body.documents),
+        }),
+      },
+    ).then(toDisplayProfile),
 
   createAssessment: (body: AssessmentRequest, idempotencyKey?: string) =>
     requestJson<Accepted>('/api/v1/assessments', {
@@ -112,25 +127,62 @@ export const apiClient = {
   getAssessmentReportUrl: (runId: string) =>
     `${API_BASE}/api/v1/assessments/${encodeURIComponent(runId)}/report`,
 
-  getAssessmentReportHtml: async (runId: string): Promise<string> => {
-    const res = await fetch(
-      `${API_BASE}/api/v1/assessments/${encodeURIComponent(runId)}/report`,
-      {
-        headers: {
-          'X-Viyora-Session': getOrCreateSessionId(),
+    getAssessmentReportHtml: async (runId: string): Promise<string> => {
+      const res = await fetch(
+        `${API_BASE}/api/v1/assessments/${encodeURIComponent(runId)}/report`,
+        {
+          headers: {
+            'X-Viyora-Session': getOrCreateSessionId(),
+          },
         },
-      },
-    )
-    if (!res.ok) {
-      let detail = `Failed to load report (${res.status})`
-      try {
-        const body = (await res.json()) as { detail?: string }
-        if (body?.detail) detail = body.detail
-      } catch {
-        // ignore non-JSON error
+      )
+
+      if (!res.ok) {
+        let detail = `Failed to load report (${res.status})`
+
+        try {
+          const body = (await res.json()) as { detail?: string }
+          if (body?.detail) detail = body.detail
+        } catch {
+          // ignore non-JSON error
+        }
+
+        throw new ApiError(res.status, detail)
       }
-      throw new ApiError(res.status, detail)
-    }
-    return await res.text()
-  },
-}
+
+      return await res.text()
+    },
+
+    getAssessmentReportPdf: async (runId: string): Promise<Blob> => {
+      const res = await fetch(
+        `${API_BASE}/api/v1/assessments/${encodeURIComponent(runId)}/report/pdf`,
+        {
+          method: 'GET',
+          headers: {
+            'X-Viyora-Session': getOrCreateSessionId(),
+          },
+        },
+      )
+
+      if (!res.ok) {
+        let detail = `Failed to download PDF (${res.status})`
+
+        try {
+          const body = (await res.json()) as { detail?: string }
+          if (body?.detail) detail = body.detail
+        } catch {
+          // ignore non-JSON error
+        }
+
+        throw new ApiError(res.status, detail)
+      }
+
+      const contentType = res.headers.get('content-type')
+
+      if (!contentType?.includes('application/pdf')) {
+        throw new Error('Server did not return a PDF document')
+      }
+
+      return await res.blob()
+    },
+  }

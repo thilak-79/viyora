@@ -1,6 +1,14 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react'
+
 import type { ProfileInput } from '@/types/profile'
+import { apiClient } from '@/lib/api'
 
 export type DataSourceMode = 'api' | 'mock'
 
@@ -35,6 +43,42 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     }
   })
   const [dataSourceMode, setDataSourceMode] = useState<DataSourceMode>('api')
+    useEffect(() => {
+      if (
+        dataSourceMode !== 'api' ||
+        !profileId ||
+        profile !== null
+      ) {
+        return
+      }
+
+      let cancelled = false
+
+      async function restoreProfile() {
+        if (!profileId) return
+
+        try {
+          const restoredProfile =
+            await apiClient.getProfile(profileId)
+
+          if (!cancelled) {
+            setProfileState(restoredProfile)
+          }
+        } catch {
+        if (!cancelled) {
+          console.warn(
+            'Unable to restore saved business profile.',
+          )
+        }
+      }
+    }
+
+    void restoreProfile()
+
+    return () => {
+      cancelled = true
+    }
+  }, [dataSourceMode, profileId, profile])
 
   const setProfileId = (id: string | null) => {
     setProfileIdState(id)

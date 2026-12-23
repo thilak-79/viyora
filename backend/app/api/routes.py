@@ -1,8 +1,9 @@
 from typing import Annotated
 from uuid import UUID, uuid4
-from html import escape
+from app.reporting import render_report
+from app.pdf_reporting import render_pdf
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from sqlalchemy import text, select, inspect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -107,36 +108,42 @@ def opportunity_detail(opportunity_id:str,owner:Owner,db:DB,run_id:UUID):
             return Opportunity.model_validate(candidate)
     missing()
 
-@router.get("/assessments/{run_id}/report",response_class=HTMLResponse)
-def report(run_id:UUID,owner:Owner,db:DB):
-    row=repo.find_run(db,run_id,owner)
-    if not row: missing()
-    if row.state in ("queued","running"):
-        raise HTTPException(409,detail="Assessment is not ready")
-    result=repo.response_model(row)
-    esc=lambda v:escape(str(v),quote=True)
-    title=f"Viyora assessment {result.run_id}"
-    blocks=[f"<h1>{esc(title)}</h1>",
-            f"<p>State: {esc(result.state)} | Mode: {esc(result.data_mode)}</p>",
-            f"<p>{esc(result.disclaimer)}</p>"]
-    for warning in result.warnings: blocks.append(f"<p><strong>Warning:</strong> {esc(warning)}</p>")
-    lookup={item.opportunity_id:item for item in result.opportunities}
-    for r in result.results:
-        opp=lookup.get(r.opportunity_id)
-        blocks.append(f"<h2>{esc(opp.title if opp else r.opportunity_id)}</h2><p>{esc(r.status)}</p>")
-        for ch in r.checks:
-            blocks.append(f"<p>{esc(ch.rule_id)}: {esc(ch.status)} — {esc(ch.reason)}</p>")
-        for ev in opp.evidence if opp else []:
-            blocks.append(f'<p>Evidence {esc(ev.evidence_id)}: <a href="{esc(ev.source_url)}" rel="noreferrer">{esc(ev.source_url)}</a> | Page {esc(ev.page)} | {esc(ev.quote)}</p>')
-        for warning in r.warnings: blocks.append(f"<p>{esc(warning)}</p>")
-        if r.missing_documents: blocks.append(f"<p>Missing: {esc(', '.join(r.missing_documents))}</p>")
-    for f in result.financial_scenarios:
-        blocks.append(f"<h2>Illustrative financial scenario</h2><p>Principal: LKR {esc(f.assumptions.principal_lkr)}; annual rate: {esc(f.assumptions.annual_interest_rate_pct)}%; months: {esc(f.assumptions.months)}</p><p>Estimated monthly payment: LKR {esc(f.monthly_payment_lkr)}; estimated interest: LKR {esc(f.total_interest_lkr)}</p><p>{esc(f.disclaimer)}</p>")
-    if result.readiness:
-        blocks.append("<h2>Readiness</h2>")
-        for step in result.readiness: blocks.append(f"<p>{esc(step.action)} — {esc(step.state)}</p>")
-    if result.competitors:
-        blocks.append("<h2>Observed competitor records</h2>")
-        for item in result.competitors: blocks.append(f"<p>{esc(item.name)} ({esc(item.category)})</p>")
-    return HTMLResponse("<!doctype html><html lang='en'><head><meta charset='utf-8'><title>"+esc(title)+"</title></head><body>"+"".join(blocks)+"</body></html>",
-        headers={"Content-Security-Policy":"default-src 'none'; style-src 'none'; base-uri 'none'; frame-ancestors 'none'","Cache-Control":"no-store"})
+@router.get("/assessments/{run_id}/report", response_class=HTMLResponse)
+def report(run_id: UUID, owner: Owner, db: DB):
+    row = repo.find_run(db, run_id, owner)
+    if not row:
+        missing()
+    if row.state in ("queued", "running"):
+        raise HTTPException(409, detail="Assessment is not ready")
+    result = repo.response_model(row)
+    snapshot = BusinessProfile.model_validate(row.profile_snapshot)
+    return HTMLResponse(
+        render_report(snapshot, result),
+        headers={
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            "Cache-Control": "no-store",
+        },
+    )
+
+@router.get(
+    "/assessments/{run_id}/report/pdf",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}, "description": "PDF report attachment"}},
+)
+def report_pdf(run_id: UUID, owner: Owner, db: DB):
+    row = repo.find_run(db, run_id, owner)
+    if not row:
+        missing()
+    if row.state in ("queued", "running"):
+        raise HTTPException(409, detail="Assessment is not ready")
+    snapshot = BusinessProfile.model_validate(row.profile_snapshot)
+    result = repo.response_model(row)
+    return Response(
+        content=render_pdf(snapshot, result),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="viyora-report-{run_id}.pdf"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

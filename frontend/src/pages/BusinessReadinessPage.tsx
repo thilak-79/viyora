@@ -99,7 +99,11 @@ export function BusinessReadinessPage() {
                 Business Readiness
               </h2>
               <Badge variant="outline" className="text-xs">
-                Live Assessment
+                {assessment.data?.data_mode === 'demo'
+                  ? 'Demo Assessment'
+                  : assessment.data?.data_mode === 'live'
+                    ? 'Live Assessment'
+                    : 'Assessment Pending'}
               </Badge>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -107,7 +111,9 @@ export function BusinessReadinessPage() {
             </p>
           </div>
           <Badge variant="default" className="w-fit tabular-nums">
-            {completedCount} / {steps.length} Completed ({pct}%)
+            {steps.length === 0
+              ? 'Not assessed'
+              : `${completedCount} / ${steps.length} Completed (${pct}%)`}
           </Badge>
         </div>
 
@@ -120,16 +126,18 @@ export function BusinessReadinessPage() {
           onRetry={() => assessment.refetch()}
         />
 
-        <Card>
-          <CardContent className="pt-6">
-            <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-              <div
-                className="h-full bg-primary transition-all duration-300"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-          </CardContent>
-        </Card>
+        {steps.length > 0 && (
+          <Card>
+            <CardContent className="pt-6">
+              <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                <div
+                  className="h-full bg-primary transition-all duration-300"
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         <Card>
           <CardHeader>

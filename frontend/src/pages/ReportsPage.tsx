@@ -1,5 +1,7 @@
+import { useState } from 'react'
+import { apiClient } from '@/lib/api'
 import { Link } from 'react-router-dom'
-import { Download, ExternalLink, Printer } from 'lucide-react'
+import { Download, ExternalLink } from 'lucide-react'
 import { AssessmentStateNotice } from '@/components/AssessmentStateNotice'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -26,20 +28,64 @@ export function ReportsPage() {
   const { profile, runId, dataSourceMode } = useProfile()
   const assessment = useAssessmentQuery(dataSourceMode === 'api' ? runId : null)
   const liveReport = useAssessmentReportQuery(dataSourceMode === 'api' ? runId : null)
+  const [pdfDownloading, setPdfDownloading] = useState(false)
+  const [pdfError, setPdfError] = useState<string | null>(null)
 
-  const handlePrintPdf = () => {
-    window.print()
+  const handlePrintPdf = async () => {
+    if (!runId || pdfDownloading) return
+
+    setPdfDownloading(true)
+    setPdfError(null)
+
+    try {
+      const blob = await apiClient.getAssessmentReportPdf(runId)
+
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+
+      a.href = url
+      a.download = `viyora-report-${runId}.pdf`
+
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+
+      window.setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 60000)
+
+    } catch (error) {
+      setPdfError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to download PDF report.',
+      )
+    } finally {
+      setPdfDownloading(false)
+    }
   }
 
   const handleDownloadHtml = () => {
-    if (!liveReport.data) return
-    const blob = new Blob([liveReport.data], { type: 'text/html;charset=utf-8' })
+    if (!liveReport.data || liveReport.isError) return
+
+    const blob = new Blob(
+      [liveReport.data],
+      { type: 'text/html;charset=utf-8' },
+    )
+
     const url = URL.createObjectURL(blob)
+
     const a = document.createElement('a')
     a.href = url
     a.download = `viyora-report-${runId ?? 'export'}.html`
+
+    document.body.appendChild(a)
     a.click()
-    URL.revokeObjectURL(url)
+    a.remove()
+
+    window.setTimeout(() => {
+      URL.revokeObjectURL(url)
+    }, 60000)
   }
 
   if (dataSourceMode === 'api' && !runId) {
@@ -73,28 +119,59 @@ export function ReportsPage() {
             <h2 className="text-2xl font-semibold tracking-tight text-foreground">
               Assessment Report
             </h2>
+
             <Badge variant="outline" className="text-xs">
               {dataSourceMode === 'mock' ? 'Mock Preview' : 'Print-Ready'}
             </Badge>
           </div>
+
           <p className="mt-1 text-sm text-muted-foreground">
-            Comprehensive Viyora executive summary for lenders, partners, and internal review.
+            Comprehensive Viyora assessment summary for review.
+          </p>
+
+          <p className="mt-1 text-xs text-muted-foreground">
+            Exports use the saved assessment snapshot. Select Export PDF
+            to download the generated report directly.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          {liveReport.data && (
-            <Button variant="outline" onClick={handleDownloadHtml}>
-              <Download className="h-4 w-4 mr-2" />
-              Export HTML
-            </Button>
-          )}
-          <Button onClick={handlePrintPdf}>
-            <Printer className="h-4 w-4 mr-2" />
-            Print / Export PDF
+          <Button
+            variant="outline"
+            onClick={handleDownloadHtml}
+            disabled={!liveReport.data || liveReport.isError}
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Export HTML
+          </Button>
+
+          <Button
+            onClick={handlePrintPdf}
+            disabled={
+              !runId ||
+              !liveReport.data ||
+              liveReport.isError ||
+              pdfDownloading
+            }
+          >
+            <Download className="h-4 w-4 mr-2" />
+
+            {pdfDownloading
+              ? 'Downloading...'
+              : 'Export PDF'}
           </Button>
         </div>
       </div>
+
+      {/* PDF download error */}
+      {pdfError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive print:hidden"
+        >
+          {pdfError}
+        </div>
+      )}
 
       {dataSourceMode === 'api' && (
         <div className="print:hidden">
