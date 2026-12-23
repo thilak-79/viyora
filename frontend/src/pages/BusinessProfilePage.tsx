@@ -20,13 +20,14 @@ import {
   usePatchProfileMutation,
 } from '@/hooks/useAssessment'
 import {
-  COMMON_DOCUMENTS,
+  CANONICAL_DOCUMENTS,
   DISTRICTS,
   EMPTY_PROFILE_INPUT,
   SECTORS,
   type BusinessStage,
   type ProfileInput,
 } from '@/types/profile'
+import { formatDocumentLabel } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 
 const STEPS = [
@@ -571,13 +572,13 @@ export function BusinessProfilePage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {COMMON_DOCUMENTS.map((doc) => {
-                    const selected = form.documents?.includes(doc) ?? false
+                  {CANONICAL_DOCUMENTS.map((doc) => {
+                    const selected = form.documents?.includes(doc.id) ?? false
                     return (
                       <button
-                        key={doc}
+                        key={doc.id}
                         type="button"
-                        onClick={() => toggleDocument(doc)}
+                        onClick={() => toggleDocument(doc.id)}
                         className={cn(
                           'flex items-center justify-between rounded-md border px-3 py-2 text-left text-sm transition-colors',
                           selected
@@ -585,7 +586,7 @@ export function BusinessProfilePage() {
                             : 'border-border bg-card text-foreground hover:bg-muted/50',
                         )}
                       >
-                        <span className="truncate">{doc}</span>
+                        <span className="truncate">{doc.label}</span>
                         {selected && <Check className="h-4 w-4 shrink-0 text-primary" />}
                       </button>
                     )
@@ -614,7 +615,7 @@ export function BusinessProfilePage() {
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {form.documents.map((doc) => (
                       <Badge key={doc} variant="secondary" className="gap-1 pr-1">
-                        {doc}
+                        {formatDocumentLabel(doc)}
                         <button
                           type="button"
                           onClick={() => toggleDocument(doc)}
@@ -698,7 +699,7 @@ export function BusinessProfilePage() {
                         ? 'Unknown (null)'
                         : form.documents.length === 0
                           ? 'None selected'
-                          : form.documents.join(', ')}
+                          : form.documents.map(formatDocumentLabel).join(', ')}
                     </dd>
                   </div>
                 </dl>

@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { ApiError, apiClient } from '@/lib/api'
 import type { ProfileInput } from '@/types/profile'
 
 export type DataSourceMode = 'api' | 'mock'
@@ -9,6 +10,8 @@ interface ProfileContextValue {
   profileId: string | null
   runId: string | null
   dataSourceMode: DataSourceMode
+  isProfileLoading: boolean
+  profileError: string | null
   setProfile: (profile: ProfileInput) => void
   setProfileId: (id: string | null) => void
   setRunId: (id: string | null) => void
@@ -35,6 +38,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     }
   })
   const [dataSourceMode, setDataSourceMode] = useState<DataSourceMode>('api')
+  const [isProfileLoading, setIsProfileLoading] = useState(false)
+  const [profileError, setProfileError] = useState<string | null>(null)
 
   const setProfileId = (id: string | null) => {
     setProfileIdState(id)
@@ -56,6 +61,53 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  useEffect(() => {
+    if (dataSourceMode !== 'api' || !profileId || profile !== null) return
+    let cancelled = false
+
+    Promise.resolve()
+      .then(() => {
+        if (!cancelled) {
+          setIsProfileLoading(true)
+          setProfileError(null)
+        }
+        return apiClient.getProfile(profileId)
+      })
+      .then((loaded) => {
+        if (cancelled) return
+        setProfileState({
+          business_name: loaded.business_name,
+          sector: loaded.sector,
+          idea: loaded.idea,
+          district: loaded.district,
+          business_stage: loaded.business_stage,
+          registered: loaded.registered,
+          capital_lkr: loaded.capital_lkr,
+          loan_request_lkr: loaded.loan_request_lkr,
+          monthly_revenue_lkr: loaded.monthly_revenue_lkr,
+          monthly_cost_lkr: loaded.monthly_cost_lkr,
+          years_operating: loaded.years_operating,
+          documents: loaded.documents,
+        })
+      })
+      .catch((err) => {
+        if (cancelled) return
+        if (err instanceof ApiError && (err.status === 404 || err.status === 401)) {
+          setProfileId(null)
+          setRunId(null)
+        } else {
+          setProfileError(err instanceof Error ? err.message : 'Failed to restore profile.')
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsProfileLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [dataSourceMode, profileId, profile])
+
   const setProfile = (next: ProfileInput) => {
     setProfileState(next)
   }
@@ -64,6 +116,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setProfileState(null)
     setProfileId(null)
     setRunId(null)
+    setProfileError(null)
   }
 
   return (
@@ -73,6 +126,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         profileId,
         runId,
         dataSourceMode,
+        isProfileLoading,
+        profileError,
         setProfile,
         setProfileId,
         setRunId,

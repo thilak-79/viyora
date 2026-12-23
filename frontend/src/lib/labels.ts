@@ -25,3 +25,16 @@ export function formatOpportunityState(state: OpportunityState): string {
       return 'Status Unconfirmed'
   }
 }
+
+export function formatDocumentLabel(docId: string): string {
+  switch (docId) {
+    case 'business_registration':
+      return 'Business Registration (BR)'
+    case 'business_plan':
+      return 'Business Plan / Pitch Deck'
+    case 'supplier_registration':
+      return 'Supplier Registration'
+    default:
+      return docId
+  }
+}
