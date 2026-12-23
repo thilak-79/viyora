@@ -1,6 +1,7 @@
 """Module 5: enrich(profile) -> readiness steps + competitor context.
 Never invents sources: unverified steps stay needs_review, no data -> warning."""
 import json, math, time, urllib.error, urllib.parse, urllib.request
+import os
 from pathlib import Path
 from typing import Callable, Optional
 from .net import urlopen
@@ -28,10 +29,19 @@ def overpass_fetch(lat: float, lon: float, radius_m: int, tags: list) -> list[di
     """Nodes, ways and relations (shops are often mapped as buildings)."""
     parts = "".join(f'nwr["{k}"~"^({v})$"](around:{radius_m},{lat},{lon});' for k, v in tags)
     q = f"[out:json][timeout:20];({parts});out center;"
-    req = urllib.request.Request(
+    endpoint = os.getenv(
+        "VIYORA_OVERPASS_URL",
         "https://overpass-api.de/api/interpreter",
-        data=urllib.parse.urlencode({"data": q}).encode(), method="POST",
-        headers={"User-Agent": "Viyora-student-project/0.1"})
+    )
+
+    req = urllib.request.Request(
+        endpoint,
+        data=urllib.parse.urlencode({"data": q}).encode(),
+        method="POST",
+        headers={
+            "User-Agent": "Viyora-student-project/0.1"
+        },
+    )
     for attempt in (1, 2):  # one retry when the public server is busy
         try:
             with urlopen(req, timeout=25) as resp:
