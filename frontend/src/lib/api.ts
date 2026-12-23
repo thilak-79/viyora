@@ -1,5 +1,7 @@
 import type {
   Accepted,
+  AdvancedFinanceRequest,
+  AdvancedFinanceResponse,
   AssessmentRequest,
   AssessmentResponse,
   HealthResponse,
@@ -69,8 +71,17 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     let detail = `Request failed with status ${res.status}`
     try {
-      const body = (await res.json()) as { detail?: string }
-      if (body?.detail) detail = body.detail
+      const body = (await res.json()) as { detail?: unknown }
+      if (typeof body?.detail === 'string') {
+        detail = body.detail
+      } else if (Array.isArray(body?.detail)) {
+        const messages = body.detail.flatMap((item: { loc?: unknown; msg?: unknown } | null) =>
+          typeof item?.msg === 'string'
+            ? [`${Array.isArray(item.loc) ? item.loc.slice(1).join('.') + ': ' : ''}${item.msg}`]
+            : [],
+        )
+        if (messages.length) detail = messages.join('; ')
+      }
     } catch {
       // ignore non-JSON error body
     }
@@ -82,6 +93,12 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const apiClient = {
   getHealth: () => requestJson<HealthResponse>('/api/v1/health'),
+
+  calculateFinancialAnalysis: (body: AdvancedFinanceRequest) =>
+    requestJson<AdvancedFinanceResponse>('/api/v1/finance/analysis', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    }),
 
   createProfile: (body: ProfileInput) =>
     requestJson<BusinessProfile>('/api/v1/profiles', {
