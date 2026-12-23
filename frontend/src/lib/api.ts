@@ -6,6 +6,8 @@ import type {
   AssessmentResponse,
   HealthResponse,
   Opportunity,
+  OpportunityRankingPreference,
+  OpportunityRankingResponse,
   ProfilePatch,
 } from '@/types/api'
 import type { BusinessProfile, ProfileInput } from '@/types/profile'
@@ -135,6 +137,11 @@ export const apiClient = {
 
   getAssessment: (runId: string) =>
     requestJson<AssessmentResponse>(`/api/v1/assessments/${runId}`),
+
+  getOpportunityRanking: (runId: string, preferredType: OpportunityRankingPreference | null = null) =>
+    requestJson<OpportunityRankingResponse>(
+      `/api/v1/assessments/${encodeURIComponent(runId)}/ranking${preferredType ? `?preferred_type=${encodeURIComponent(preferredType)}` : ''}`,
+    ),
 
   getOpportunityDetail: (opportunityId: string, runId: string) =>
     requestJson<Opportunity>(

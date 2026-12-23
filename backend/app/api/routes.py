@@ -10,6 +10,11 @@ from sqlalchemy.orm import Session
 from pydantic import ValidationError
 from app.api.deps import owner_hash, db_session, missing
 from app.db import repository as repo
+from app.eligibility.ranking import rank as rank_opportunities
+from app.schemas.ranking import (
+    OpportunityPreference, OpportunityRankingResponse,
+    RankedOpportunityItem, ExcludedOpportunity,
+)
 from app.db.models import ProfileRow, RunRow, utcnow
 from app.schemas.models import (
     ProfileInput, BusinessProfile, ProfilePatch, AssessmentRequest,
@@ -97,6 +102,80 @@ def get_run(run_id:UUID,owner:Owner,db:DB):
     row=repo.find_run(db,run_id,owner)
     if not row: missing()
     return repo.response_model(row)
+
+@router.get("/assessments/{run_id}/ranking", response_model=OpportunityRankingResponse)
+def get_opportunity_ranking(
+    run_id: UUID,
+    owner: Owner,
+    db: DB,
+    response: Response,
+    preferred_type: OpportunityPreference | None = None,
+):
+    """Rank only the caller's saved, internally consistent assessment snapshot."""
+    row = repo.find_run(db, run_id, owner)
+    if not row:
+        missing()
+    if row.state not in ("completed", "partial"):
+        raise HTTPException(409, detail="Ranking requires a completed or partial assessment")
+
+    as_of = utcnow()
+    try:
+        result = repo.response_model(row)
+        ranked = rank_opportunities(
+            result.results,
+            result.opportunities,
+            preferred_type=preferred_type,
+            as_of=as_of,
+        )
+        items = [
+            RankedOpportunityItem.model_validate(item, from_attributes=True)
+            for item in ranked
+        ]
+        results_by_id = {item.opportunity_id: item for item in result.results}
+        excluded = []
+        for opportunity in result.opportunities:
+            checked = results_by_id[opportunity.opportunity_id]
+            if opportunity.state == "closed" or checked.status == "closed":
+                reason = "closed"
+            elif opportunity.deadline_at is not None and opportunity.deadline_at <= as_of:
+                reason = "expired"
+            else:
+                continue
+            excluded.append(ExcludedOpportunity(
+                opportunity_id=opportunity.opportunity_id,
+                reason=reason,
+            ))
+    except ValueError:
+        # Do not soften missing rule checks into a misleading ranking.
+        raise HTTPException(
+            409,
+            detail="Ranking unavailable: saved results are incomplete or inconsistent. "
+                   "Review the assessment or start a new run.",
+        ) from None
+
+    warnings = []
+    if result.data_mode == "demo":
+        warnings.append("DEMO MODE: synthetic opportunities and preliminary eligibility only.")
+    if result.state == "partial":
+        warnings.append("Partial assessment: ranking covers only the consistent saved opportunities.")
+    if any(item.availability == "unknown" for item in items):
+        warnings.append("Some opportunity availability is unknown; verify with the issuer.")
+    if not items:
+        warnings.append("No rankable entries in this assessment; this does not establish that no real opportunities exist.")
+
+    response.headers["Cache-Control"] = "no-store"
+    return OpportunityRankingResponse(
+        run_id=result.run_id,
+        state=result.state,
+        data_mode=result.data_mode,
+        assessment_updated_at=result.updated_at,
+        as_of=as_of,
+        preferred_type=preferred_type,
+        ranked_opportunities=items,
+        excluded_opportunities=excluded,
+        warnings=warnings,
+    )
+
 
 @router.get("/opportunities/{opportunity_id}",response_model=Opportunity)
 def opportunity_detail(opportunity_id:str,owner:Owner,db:DB,run_id:UUID):

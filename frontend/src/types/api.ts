@@ -72,6 +72,40 @@ export interface EligibilityResult {
   warnings: string[]
 }
 
+export type OpportunityRankingPreference = 'loan' | 'tender'
+
+export interface RankedOpportunity {
+  rank: number
+  opportunity_id: string
+  title: string
+  opportunity_type: OpportunityRankingPreference
+  eligibility_status: Exclude<EligibilityResult['status'], 'closed'>
+  availability: 'active' | 'unknown'
+  mandatory_passed: number
+  mandatory_total: number
+  preferred_type_match: boolean | null
+  missing_documents: string[]
+  reasons: string[]
+}
+
+export interface ExcludedOpportunity {
+  opportunity_id: string
+  reason: 'closed' | 'expired'
+}
+
+export interface OpportunityRankingResponse {
+  run_id: string
+  state: 'completed' | 'partial'
+  data_mode: 'demo' | 'live'
+  assessment_updated_at: string
+  as_of: string
+  preferred_type: OpportunityRankingPreference | null
+  ranked_opportunities: RankedOpportunity[]
+  excluded_opportunities: ExcludedOpportunity[]
+  warnings: string[]
+  disclaimer: string
+}
+
 export interface FinanceInput {
   principal_lkr: number
   annual_interest_rate_pct: number
