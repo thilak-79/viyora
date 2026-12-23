@@ -1,0 +1,5 @@
+case_id,profile_json,candidate_id,rule_ref,expected_status,labeler,reviewer,split,notes
+C001,"{""registered"":true}",loan_demo_001,r1,potentially_eligible,A,B,holdout,SYNTHETIC FIXTURE
+C002,"{""registered"":false}",loan_demo_001,r1,potentially_ineligible,A,B,holdout,SYNTHETIC FIXTURE
+C003,"{""registered"":null}",loan_demo_001,r1,insufficient_information,A,B,holdout,SYNTHETIC FIXTURE
+C004,"{""registered"":true}",tender_demo_001,r1,closed,A,,holdout,no reviewer yet
