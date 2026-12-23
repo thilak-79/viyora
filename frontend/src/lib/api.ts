@@ -1,3 +1,4 @@
+import { AUTH_MODE, supabase } from '@/lib/supabase'
 import type {
   Accepted,
   AssessmentRequest,
@@ -51,13 +52,23 @@ export class ApiError extends Error {
   }
 }
 
+async function getAuthHeaders(): Promise<Record<string, string>> {
+  if (AUTH_MODE === 'supabase' && supabase) {
+    const { data } = await supabase.auth.getSession()
+    const token = data.session?.access_token
+    return token ? { Authorization: `Bearer ${token}` } : {}
+  }
+  return { 'X-Viyora-Session': getOrCreateSessionId() }
+}
+
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const isProtected = path !== '/api/v1/health'
+  const authHeaders = isProtected ? await getAuthHeaders() : {}
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
-      ...(isProtected ? { 'X-Viyora-Session': getOrCreateSessionId() } : {}),
+      ...authHeaders,
       ...init?.headers,
     },
   })

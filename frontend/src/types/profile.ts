@@ -51,15 +51,13 @@ export const DISTRICTS = [
   'Ratnapura',
 ] as const
 
-export const COMMON_DOCUMENTS = [
-  'Business Registration (BR)',
-  'Tax Identification Number (TIN)',
-  'Bank Statements (6 Months)',
-  'Audited Financial Statements',
-  'Business Plan / Pitch Deck',
-  'NIC / Director Identification',
-  'Trade License',
+export const CANONICAL_DOCUMENTS = [
+  { id: 'business_registration', label: 'Business Registration (BR)' },
+  { id: 'business_plan', label: 'Business Plan / Pitch Deck' },
+  { id: 'supplier_registration', label: 'Supplier Registration' },
 ] as const
+
+export const COMMON_DOCUMENTS = CANONICAL_DOCUMENTS.map((d) => d.id)
 
 export const EMPTY_PROFILE_INPUT: ProfileInput = {
   business_name: null,

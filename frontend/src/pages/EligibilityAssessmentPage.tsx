@@ -291,7 +291,13 @@ export function EligibilityAssessmentPage() {
               Eligibility Assessment
             </h2>
             <Badge variant="outline" className="text-xs">
-              Mock Data
+              {dataSourceMode === 'mock'
+                ? 'Mock Data'
+                : liveAssessment.data?.data_mode === 'demo'
+                  ? 'Demo Data'
+                  : liveAssessment.data?.data_mode === 'live'
+                    ? 'Live Data'
+                    : 'Live Assessment'}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -308,7 +314,7 @@ export function EligibilityAssessmentPage() {
               <SelectValue placeholder="Select opportunity" />
             </SelectTrigger>
             <SelectContent>
-              {MOCK_ASSESSMENTS.map((item) => (
+              {items.map((item) => (
                 <SelectItem key={item.opportunity_id} value={item.opportunity_id}>
                   {item.opportunity_title}
                 </SelectItem>

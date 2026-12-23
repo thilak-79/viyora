@@ -22,8 +22,17 @@ import { Label } from '@/components/ui/label'
 import { useProfile } from '@/context/ProfileContext'
 import { useAssessmentQuery, useCreateAssessmentMutation } from '@/hooks/useAssessment'
 
-function formatLkr(value: number): string {
+function formatLkr(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return 'Not provided'
   return `LKR ${Math.round(value).toLocaleString()}`
+}
+
+function parseOptionalInt(raw: string): number | null {
+  const trimmed = raw.trim()
+  if (trimmed === '') return null
+  const num = Number(trimmed)
+  if (!Number.isFinite(num) || !Number.isInteger(num)) return NaN
+  return num
 }
 
 export function FinancialAnalysisPage() {
@@ -38,38 +47,49 @@ export function FinancialAnalysisPage() {
   const [annualRate, setAnnualRate] = useState('14.5')
   const [termMonths, setTermMonths] = useState('36')
   const [monthlyRevenue, setMonthlyRevenue] = useState(
-    String(profile?.monthly_revenue_lkr ?? 1_200_000),
+    profile?.monthly_revenue_lkr !== null && profile?.monthly_revenue_lkr !== undefined
+      ? String(profile.monthly_revenue_lkr)
+      : '',
   )
   const [monthlyCost, setMonthlyCost] = useState(
-    String(profile?.monthly_cost_lkr ?? 750_000),
+    profile?.monthly_cost_lkr !== null && profile?.monthly_cost_lkr !== undefined
+      ? String(profile.monthly_cost_lkr)
+      : '',
   )
+  const [submittedSignature, setSubmittedSignature] = useState<string | null>(null)
+
+  const currentSignature = `${principal}|${annualRate}|${termMonths}|${monthlyRevenue}|${monthlyCost}`
+  const isStale = submittedSignature !== null && submittedSignature !== currentSignature
 
   const parsed = useMemo(() => {
-    const p = Number(principal)
-    const r = Number(annualRate)
-    const n = Number(termMonths)
-    const rev = Number(monthlyRevenue)
-    const cost = Number(monthlyCost)
+    const pTrim = principal.trim()
+    const rTrim = annualRate.trim()
+    const nTrim = termMonths.trim()
+
+    const p = pTrim === '' ? NaN : Number(pTrim)
+    const r = rTrim === '' ? NaN : Number(rTrim)
+    const n = nTrim === '' ? NaN : Number(nTrim)
+    const rev = parseOptionalInt(monthlyRevenue)
+    const cost = parseOptionalInt(monthlyCost)
 
     const errors: Record<string, string> = {}
-    if (!Number.isFinite(p) || p <= 0 || p > 1e12) {
-      errors.principal = 'Enter a loan amount greater than 0.'
+    if (pTrim === '' || !Number.isFinite(p) || !Number.isInteger(p) || p <= 0 || p > 1e12) {
+      errors.principal = 'Enter a whole loan amount greater than 0.'
     }
-    if (!Number.isFinite(r) || r < 0 || r > 100) {
+    if (rTrim === '' || !Number.isFinite(r) || r < 0 || r > 100) {
       errors.annualRate = 'Interest rate must be between 0% and 100%.'
     }
-    if (!Number.isFinite(n) || !Number.isInteger(n) || n < 1 || n > 360) {
-      errors.termMonths = 'Repayment period must be 1 to 360 months.'
+    if (nTrim === '' || !Number.isFinite(n) || !Number.isInteger(n) || n < 1 || n > 600) {
+      errors.termMonths = 'Repayment period must be 1 to 600 months.'
     }
-    if (!Number.isFinite(rev) || rev < 0 || rev > 1e12) {
-      errors.monthlyRevenue = 'Monthly revenue must be 0 or greater.'
+    if (rev !== null && (Number.isNaN(rev) || rev < 0 || rev > 1e12)) {
+      errors.monthlyRevenue = 'Monthly revenue must be a whole number >= 0.'
     }
-    if (!Number.isFinite(cost) || cost < 0 || cost > 1e12) {
-      errors.monthlyCost = 'Monthly expenses must be 0 or greater.'
+    if (cost !== null && (Number.isNaN(cost) || cost < 0 || cost > 1e12)) {
+      errors.monthlyCost = 'Monthly expenses must be a whole number >= 0.'
     }
 
-    const valid = Object.keys(errors).length === 0
-    if (!valid) {
+    if (Object.keys(errors).length > 0) {
       return { valid: false as const, errors }
     }
 
@@ -81,12 +101,14 @@ export function FinancialAnalysisPage() {
           (Math.pow(1 + monthlyRate, n) - 1)
     const totalRepayment = monthlyPayment * n
     const totalInterest = totalRepayment - p
-    const netCashFlow = rev - cost - monthlyPayment
+    const netCashFlow = rev !== null && cost !== null ? rev - cost - monthlyPayment : null
 
     return {
       valid: true as const,
       errors,
       principal: p,
+      annualRate: r,
+      months: n,
       monthlyPayment,
       totalRepayment,
       totalInterest,
@@ -96,22 +118,6 @@ export function FinancialAnalysisPage() {
     }
   }, [principal, annualRate, termMonths, monthlyRevenue, monthlyCost])
 
-  const repaymentData = parsed.valid
-    ? [
-        { name: 'Principal', value: Math.round(parsed.principal), color: 'oklch(0.495 0.135 162)' },
-        { name: 'Total Interest', value: Math.round(parsed.totalInterest), color: 'oklch(0.72 0.16 75)' },
-      ]
-    : []
-
-  const cashFlowData = parsed.valid
-    ? [
-        { name: 'Revenue', amount: Math.round(parsed.revenue) },
-        { name: 'Expenses', amount: Math.round(parsed.cost) },
-        { name: 'Installment', amount: Math.round(parsed.monthlyPayment) },
-        { name: 'Net Cash Flow', amount: Math.round(parsed.netCashFlow) },
-      ]
-    : []
-
   const handleRunScenario = async () => {
     if (!parsed.valid || !profileId) return
     setApiError(null)
@@ -120,19 +126,82 @@ export function FinancialAnalysisPage() {
         body: {
           profile_id: profileId,
           scenario: {
-            principal_lkr: Math.round(parsed.principal),
-            annual_interest_rate_pct: Number(annualRate),
-            months: Number(termMonths),
-            monthly_revenue_lkr: Math.round(parsed.revenue),
-            monthly_cost_lkr: Math.round(parsed.cost),
+            principal_lkr: parsed.principal,
+            annual_interest_rate_pct: parsed.annualRate,
+            months: parsed.months,
+            monthly_revenue_lkr: parsed.revenue,
+            monthly_cost_lkr: parsed.cost,
           },
         },
       })
+      setSubmittedSignature(currentSignature)
       setRunId(accepted.run_id)
     } catch (err) {
       setApiError(err instanceof Error ? err.message : 'Failed to submit financial scenario.')
     }
   }
+
+  const backendScenario =
+    dataSourceMode === 'api' && !isStale ? assessment.data?.financial_scenarios[0] : undefined
+
+  const displayMetrics = useMemo(() => {
+    if (dataSourceMode === 'api') {
+      if (!backendScenario) return null
+      const p = backendScenario.assumptions.principal_lkr
+      const monthlyPayment = Number(backendScenario.monthly_payment_lkr)
+      const totalInterest = Number(backendScenario.total_interest_lkr)
+      const totalRepayment = p + totalInterest
+      const netCashFlow =
+        backendScenario.monthly_cash_flow_after_payment_lkr !== null
+          ? Number(backendScenario.monthly_cash_flow_after_payment_lkr)
+          : null
+      return {
+        principal: p,
+        monthlyPayment,
+        totalInterest,
+        totalRepayment,
+        revenue: backendScenario.assumptions.monthly_revenue_lkr ?? null,
+        cost: backendScenario.assumptions.monthly_cost_lkr ?? null,
+        netCashFlow,
+        disclaimer: backendScenario.disclaimer,
+      }
+    }
+
+    if (!parsed.valid) return null
+    return {
+      principal: parsed.principal,
+      monthlyPayment: parsed.monthlyPayment,
+      totalInterest: parsed.totalInterest,
+      totalRepayment: parsed.totalRepayment,
+      revenue: parsed.revenue,
+      cost: parsed.cost,
+      netCashFlow: parsed.netCashFlow,
+      disclaimer:
+        'Illustrative fixed-rate calculation; not a loan offer or approval.',
+    }
+  }, [dataSourceMode, backendScenario, parsed])
+
+  const repaymentData = displayMetrics
+    ? [
+        { name: 'Principal', value: Math.round(displayMetrics.principal), color: 'oklch(0.495 0.135 162)' },
+        { name: 'Total Interest', value: Math.round(displayMetrics.totalInterest), color: 'oklch(0.72 0.16 75)' },
+      ]
+    : []
+
+  const cashFlowData = displayMetrics
+    ? [
+        ...(displayMetrics.revenue !== null
+          ? [{ name: 'Revenue', amount: Math.round(displayMetrics.revenue) }]
+          : []),
+        ...(displayMetrics.cost !== null
+          ? [{ name: 'Expenses', amount: Math.round(displayMetrics.cost) }]
+          : []),
+        { name: 'Installment', amount: Math.round(displayMetrics.monthlyPayment) },
+        ...(displayMetrics.netCashFlow !== null
+          ? [{ name: 'Net Cash Flow', amount: Math.round(displayMetrics.netCashFlow) }]
+          : []),
+      ]
+    : []
 
   return (
     <div className="space-y-6">
@@ -143,9 +212,7 @@ export function FinancialAnalysisPage() {
               Financial Analysis
             </h2>
             <Badge variant="outline" className="text-xs">
-              {dataSourceMode === 'api' && assessment.data?.financial_scenarios.length
-                ? 'Backend Scenario'
-                : 'Illustrative Estimate'}
+              {dataSourceMode === 'api' ? 'Backend Scenario' : 'Illustrative Estimate'}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -188,8 +255,9 @@ export function FinancialAnalysisPage() {
       <div className="rounded-lg border border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground flex items-start gap-2.5">
         <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
         <span>
-          <strong className="text-foreground">Illustrative Scenario:</strong> Calculations use
-          standard fixed-rate amortization and are not a binding credit offer.
+          <strong className="text-foreground">Illustrative Scenario:</strong>{' '}
+          {displayMetrics?.disclaimer ??
+            'Calculations use standard fixed-rate amortization and are not a binding credit offer.'}
         </span>
       </div>
 
@@ -198,7 +266,7 @@ export function FinancialAnalysisPage() {
         <CardHeader>
           <CardTitle className="text-base">Scenario Inputs</CardTitle>
           <CardDescription>
-            Adjust loan terms and operating figures to model repayment capacity
+            Adjust loan terms (1–600 months) and optional operating figures to model repayment capacity
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -239,7 +307,7 @@ export function FinancialAnalysisPage() {
                 id="termMonths"
                 type="number"
                 min={1}
-                max={360}
+                max={600}
                 step={1}
                 value={termMonths}
                 onChange={(e) => setTermMonths(e.target.value)}
@@ -255,6 +323,7 @@ export function FinancialAnalysisPage() {
                 id="monthlyRevenue"
                 type="number"
                 min={0}
+                placeholder="Optional (null)"
                 value={monthlyRevenue}
                 onChange={(e) => setMonthlyRevenue(e.target.value)}
               />
@@ -269,6 +338,7 @@ export function FinancialAnalysisPage() {
                 id="monthlyCost"
                 type="number"
                 min={0}
+                placeholder="Optional (null)"
                 value={monthlyCost}
                 onChange={(e) => setMonthlyCost(e.target.value)}
               />
@@ -280,15 +350,25 @@ export function FinancialAnalysisPage() {
         </CardContent>
       </Card>
 
+      {dataSourceMode === 'api' && !displayMetrics && (
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+            {isStale
+              ? 'Inputs changed. Click "Run Backend Scenario" to compute updated backend results.'
+              : 'Submit a scenario to view backend financial results.'}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Summary KPIs */}
-      {parsed.valid && (
+      {displayMetrics && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Card>
               <CardHeader className="pb-2">
                 <CardDescription>Est. Monthly Installment</CardDescription>
                 <CardTitle className="text-xl tabular-nums">
-                  {formatLkr(parsed.monthlyPayment)}
+                  {formatLkr(displayMetrics.monthlyPayment)}
                 </CardTitle>
               </CardHeader>
             </Card>
@@ -296,7 +376,7 @@ export function FinancialAnalysisPage() {
               <CardHeader className="pb-2">
                 <CardDescription>Total Interest</CardDescription>
                 <CardTitle className="text-xl tabular-nums">
-                  {formatLkr(parsed.totalInterest)}
+                  {formatLkr(displayMetrics.totalInterest)}
                 </CardTitle>
               </CardHeader>
             </Card>
@@ -304,7 +384,7 @@ export function FinancialAnalysisPage() {
               <CardHeader className="pb-2">
                 <CardDescription>Total Repayment</CardDescription>
                 <CardTitle className="text-xl tabular-nums">
-                  {formatLkr(parsed.totalRepayment)}
+                  {formatLkr(displayMetrics.totalRepayment)}
                 </CardTitle>
               </CardHeader>
             </Card>
@@ -313,10 +393,12 @@ export function FinancialAnalysisPage() {
                 <CardDescription>Projected Net Cash Flow</CardDescription>
                 <CardTitle
                   className={`text-xl tabular-nums ${
-                    parsed.netCashFlow < 0 ? 'text-destructive' : 'text-foreground'
+                    displayMetrics.netCashFlow !== null && displayMetrics.netCashFlow < 0
+                      ? 'text-destructive'
+                      : 'text-foreground'
                   }`}
                 >
-                  {formatLkr(parsed.netCashFlow)}
+                  {formatLkr(displayMetrics.netCashFlow)}
                 </CardTitle>
               </CardHeader>
             </Card>

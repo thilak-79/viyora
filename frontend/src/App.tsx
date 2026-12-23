@@ -1,9 +1,12 @@
 import { lazy, Suspense } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { Skeleton } from '@/components/ui/skeleton'
+import { AuthProvider } from '@/context/AuthContext'
 import { ProfileProvider } from '@/context/ProfileContext'
 import { AppLayout } from '@/layouts/AppLayout'
+import { LoginPage } from '@/pages/LoginPage'
 
 const DashboardPage = lazy(() =>
   import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
@@ -58,27 +61,32 @@ function PageFallback() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ProfileProvider>
-        <BrowserRouter>
-          <Suspense fallback={<PageFallback />}>
-            <Routes>
-              <Route element={<AppLayout />}>
-                <Route path="/" element={<DashboardPage />} />
-                <Route path="/business-profile" element={<BusinessProfilePage />} />
-                <Route path="/financing-discovery" element={<FinancingDiscoveryPage />} />
-                <Route path="/tender-discovery" element={<TenderDiscoveryPage />} />
-                <Route path="/eligibility-assessment" element={<EligibilityAssessmentPage />} />
-                <Route path="/financial-analysis" element={<FinancialAnalysisPage />} />
-                <Route path="/competitor-analysis" element={<CompetitorAnalysisPage />} />
-                <Route path="/business-readiness" element={<BusinessReadinessPage />} />
-                <Route path="/roadmap" element={<RoadmapPage />} />
-                <Route path="/reports" element={<ReportsPage />} />
+      <AuthProvider>
+        <ProfileProvider>
+          <BrowserRouter>
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<AppLayout />}>
+                    <Route path="/" element={<DashboardPage />} />
+                    <Route path="/business-profile" element={<BusinessProfilePage />} />
+                    <Route path="/financing-discovery" element={<FinancingDiscoveryPage />} />
+                    <Route path="/tender-discovery" element={<TenderDiscoveryPage />} />
+                    <Route path="/eligibility-assessment" element={<EligibilityAssessmentPage />} />
+                    <Route path="/financial-analysis" element={<FinancialAnalysisPage />} />
+                    <Route path="/competitor-analysis" element={<CompetitorAnalysisPage />} />
+                    <Route path="/business-readiness" element={<BusinessReadinessPage />} />
+                    <Route path="/roadmap" element={<RoadmapPage />} />
+                    <Route path="/reports" element={<ReportsPage />} />
+                  </Route>
+                </Route>
                 <Route path="*" element={<Navigate to="/" replace />} />
-              </Route>
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
-      </ProfileProvider>
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+        </ProfileProvider>
+      </AuthProvider>
     </QueryClientProvider>
   )
 }

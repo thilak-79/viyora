@@ -1,13 +1,15 @@
 import '@testing-library/jest-dom/vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AssessmentStateNotice } from '@/components/AssessmentStateNotice'
 import { ProfileProvider } from '@/context/ProfileContext'
 import { apiClient, getOrCreateSessionId } from '@/lib/api'
-import { formatEligibilityStatus, formatOpportunityState } from '@/lib/labels'
+import { formatDocumentLabel, formatEligibilityStatus, formatOpportunityState } from '@/lib/labels'
+import { EligibilityAssessmentPage } from '@/pages/EligibilityAssessmentPage'
 import { FinancingDiscoveryPage } from '@/pages/FinancingDiscoveryPage'
+import { FinancialAnalysisPage } from '@/pages/FinancialAnalysisPage'
 import { ReportsPage } from '@/pages/ReportsPage'
 import { EMPTY_PROFILE_INPUT } from '@/types/profile'
 
@@ -59,10 +61,13 @@ describe('Viyora Frontend Core', () => {
     expect(EMPTY_PROFILE_INPUT.documents).toBeNull()
   })
 
-  it('formats enum values into human-friendly labels', () => {
+  it('formats enum values and canonical document IDs into human-friendly labels', () => {
     expect(formatEligibilityStatus('potentially_eligible')).toBe('Potentially Eligible')
     expect(formatEligibilityStatus('insufficient_information')).toBe('Needs More Info')
     expect(formatOpportunityState('unknown')).toBe('Status Unconfirmed')
+    expect(formatDocumentLabel('business_registration')).toBe('Business Registration (BR)')
+    expect(formatDocumentLabel('business_plan')).toBe('Business Plan / Pitch Deck')
+    expect(formatDocumentLabel('supplier_registration')).toBe('Supplier Registration')
   })
 
   it('renders queued, partial, and failed assessment states with retry', () => {
@@ -117,5 +122,46 @@ describe('Viyora Frontend Core', () => {
     cleanup()
     renderWithProviders(<ReportsPage />)
     expect(screen.getByText(/No active assessment report/i)).toBeInTheDocument()
+  })
+
+  it('restores saved profile from apiClient.getProfile on startup', async () => {
+    window.localStorage.setItem('viyora_profile_id', '00000000-0000-4000-8000-000000000099')
+    const getProfileSpy = vi.spyOn(apiClient, 'getProfile').mockResolvedValue({
+      profile_id: '00000000-0000-4000-8000-000000000099',
+      business_name: 'Restored Agro',
+      sector: 'Agriculture & Agribusiness',
+      idea: 'Spice exports',
+      district: 'Kandy',
+      business_stage: 'operating',
+      registered: true,
+      capital_lkr: null,
+      loan_request_lkr: null,
+      monthly_revenue_lkr: null,
+      monthly_cost_lkr: null,
+      years_operating: null,
+      documents: null,
+    })
+
+    renderWithProviders(<FinancingDiscoveryPage />)
+    await waitFor(() => {
+      expect(getProfileSpy).toHaveBeenCalledWith('00000000-0000-4000-8000-000000000099')
+    })
+    window.localStorage.removeItem('viyora_profile_id')
+  })
+
+  it('rejects blank required inputs and supports 600-month terms in FinancialAnalysisPage', () => {
+    renderWithProviders(<FinancialAnalysisPage />)
+    const termInput = screen.getByLabelText(/Repayment \(Months\)/i)
+    fireEvent.change(termInput, { target: { value: '600' } })
+    expect(screen.queryByText(/Repayment period must be 1 to 600 months/i)).not.toBeInTheDocument()
+
+    const loanInput = screen.getByLabelText(/Loan Amount \(LKR\)/i)
+    fireEvent.change(loanInput, { target: { value: '' } })
+    expect(screen.getByText(/Enter a whole loan amount greater than 0/i)).toBeInTheDocument()
+  })
+
+  it('shows empty state in EligibilityAssessmentPage when no runId exists in API mode', () => {
+    renderWithProviders(<EligibilityAssessmentPage />)
+    expect(screen.getByText(/No active assessment yet/i)).toBeInTheDocument()
   })
 })
