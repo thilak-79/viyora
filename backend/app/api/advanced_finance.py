@@ -28,9 +28,7 @@ def _money_fields(values):
     return {key: None if value is None else format_money(value)
             for key, value in values.items()}
 
-@router.post("/analysis", response_model=AdvancedFinanceResponse)
-def financial_analysis(body: AdvancedFinanceRequest, response: Response):
-    response.headers["Cache-Control"] = "no-store"
+def calculate_advanced_finance(body: AdvancedFinanceRequest) -> AdvancedFinanceResponse:
     scenario = body.scenario
     loan = calculate(scenario)
     # Use the actual reported, cent-rounded installment for supplemental estimates.
@@ -106,3 +104,9 @@ def financial_analysis(body: AdvancedFinanceRequest, response: Response):
         cash_flow_projection=projection,
         warnings=warnings,
     )
+
+
+@router.post("/analysis", response_model=AdvancedFinanceResponse)
+def financial_analysis(body: AdvancedFinanceRequest, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    return calculate_advanced_finance(body)

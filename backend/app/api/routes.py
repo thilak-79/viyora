@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 from pydantic import ValidationError
 from app.api.deps import owner_hash, db_session, missing
 from app.db import repository as repo
+from app.api.advanced_finance import calculate_advanced_finance
+from app.schemas.advanced_finance import AssessmentWithFinanceRequest
 from app.eligibility.ranking import rank as rank_opportunities
 from app.schemas.ranking import (
     OpportunityPreference, OpportunityRankingResponse,
@@ -17,7 +19,7 @@ from app.schemas.ranking import (
 )
 from app.db.models import ProfileRow, RunRow, utcnow
 from app.schemas.models import (
-    ProfileInput, BusinessProfile, ProfilePatch, AssessmentRequest,
+    ProfileInput, BusinessProfile, ProfilePatch,
     AssessmentResponse, Accepted, Opportunity,
 )
 
@@ -69,22 +71,31 @@ def patch_profile(profile_id:UUID,body:ProfilePatch,owner:Owner,db:DB):
     return repo.profile_model(row)
 
 @router.post("/assessments",response_model=Accepted,status_code=202)
-def create_run(body:AssessmentRequest,request:Request,background_tasks:BackgroundTasks,owner:Owner,db:DB,
+def create_run(body:AssessmentWithFinanceRequest,request:Request,background_tasks:BackgroundTasks,owner:Owner,db:DB,
                idempotency_key:Annotated[str|None,Header(alias="Idempotency-Key",max_length=128)]=None):
     profile=repo.find_profile(db,body.profile_id,owner)
     if not profile: missing()
-    digest=repo.req_hash(body.model_dump(mode="json"))
+    # Keep old idempotency digests unchanged for requests without advanced inputs.
+    payload = body.model_dump(mode="json")
+    if body.advanced_finance is None:
+        payload.pop("advanced_finance")
+    digest=repo.req_hash(payload)
     if idempotency_key:
         existing=repo.find_idempotent(db,owner,idempotency_key)
         if existing:
             if existing.request_hash != digest:
                 raise HTTPException(409,detail="Idempotency key reused for a different request")
             return Accepted(run_id=existing.run_id,state=existing.state)
+    saved_result = {}
+    if body.advanced_finance is not None:
+        saved_result["advanced_finance"] = calculate_advanced_finance(
+            body.advanced_finance
+        ).model_dump(mode="json")
     row=RunRow(run_id=str(uuid4()),owner_hash=owner,profile_id=str(body.profile_id),
                profile_snapshot=repo.profile_model(profile).model_dump(mode="json"),
                scenario=body.scenario.model_dump(mode="json") if body.scenario else None,
                state="queued",data_mode=request.app.state.settings.data_mode,
-               result={},idempotency_key=idempotency_key,request_hash=digest)
+               result=saved_result,idempotency_key=idempotency_key,request_hash=digest)
     db.add(row)
     try:
         db.commit()
@@ -187,6 +198,15 @@ def opportunity_detail(opportunity_id:str,owner:Owner,db:DB,run_id:UUID):
             return Opportunity.model_validate(candidate)
     missing()
 
+def _report_finance(row):
+    try:
+        return repo.saved_advanced_finance(row)
+    except ValueError:
+        raise HTTPException(
+            409, detail="Saved advanced financial analysis is inconsistent. Create a new assessment."
+        ) from None
+
+
 @router.get("/assessments/{run_id}/report", response_class=HTMLResponse)
 def report(run_id: UUID, owner: Owner, db: DB):
     row = repo.find_run(db, run_id, owner)
@@ -197,7 +217,7 @@ def report(run_id: UUID, owner: Owner, db: DB):
     result = repo.response_model(row)
     snapshot = BusinessProfile.model_validate(row.profile_snapshot)
     return HTMLResponse(
-        render_report(snapshot, result),
+        render_report(snapshot, result, _report_finance(row)),
         headers={
             "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
             "Cache-Control": "no-store",
@@ -218,7 +238,7 @@ def report_pdf(run_id: UUID, owner: Owner, db: DB):
     snapshot = BusinessProfile.model_validate(row.profile_snapshot)
     result = repo.response_model(row)
     return Response(
-        content=render_pdf(snapshot, result),
+        content=render_pdf(snapshot, result, _report_finance(row)),
         media_type="application/pdf",
         headers={
             "Content-Disposition": f'attachment; filename="viyora-report-{run_id}.pdf"',

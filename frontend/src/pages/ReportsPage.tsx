@@ -26,25 +26,34 @@ function formatLkr(val: number | null | undefined): string {
 
 export function ReportsPage() {
   const { profile, runId, dataSourceMode } = useProfile()
+  const showBackendReport: boolean = dataSourceMode === 'api'
   const assessment = useAssessmentQuery(dataSourceMode === 'api' ? runId : null)
-  const liveReport = useAssessmentReportQuery(dataSourceMode === 'api' ? runId : null)
+  const reportRunId = dataSourceMode === 'api' &&
+    assessment.data && assessment.data.run_id === runId &&
+    ['completed', 'partial', 'failed'].includes(assessment.data.state)
+    ? runId
+    : null
+  const liveReport = useAssessmentReportQuery(reportRunId)
+  const reportHtml = reportRunId && !liveReport.isError && !liveReport.isFetching
+    ? liveReport.data
+    : undefined
   const [pdfDownloading, setPdfDownloading] = useState(false)
   const [pdfError, setPdfError] = useState<string | null>(null)
 
   const handlePrintPdf = async () => {
-    if (!runId || pdfDownloading) return
+    if (!reportRunId || !reportHtml || pdfDownloading) return
 
     setPdfDownloading(true)
     setPdfError(null)
 
     try {
-      const blob = await apiClient.getAssessmentReportPdf(runId)
+      const blob = await apiClient.getAssessmentReportPdf(reportRunId)
 
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
 
       a.href = url
-      a.download = `viyora-report-${runId}.pdf`
+      a.download = `viyora-report-${reportRunId}.pdf`
 
       document.body.appendChild(a)
       a.click()
@@ -66,10 +75,10 @@ export function ReportsPage() {
   }
 
   const handleDownloadHtml = () => {
-    if (!liveReport.data || liveReport.isError) return
+    if (!reportRunId || !reportHtml) return
 
     const blob = new Blob(
-      [liveReport.data],
+      [reportHtml],
       { type: 'text/html;charset=utf-8' },
     )
 
@@ -77,7 +86,7 @@ export function ReportsPage() {
 
     const a = document.createElement('a')
     a.href = url
-    a.download = `viyora-report-${runId ?? 'export'}.html`
+    a.download = `viyora-report-${reportRunId}.html`
 
     document.body.appendChild(a)
     a.click()
@@ -139,7 +148,7 @@ export function ReportsPage() {
           <Button
             variant="outline"
             onClick={handleDownloadHtml}
-            disabled={!liveReport.data || liveReport.isError}
+            disabled={!reportHtml}
           >
             <Download className="h-4 w-4 mr-2" />
             Export HTML
@@ -148,9 +157,8 @@ export function ReportsPage() {
           <Button
             onClick={handlePrintPdf}
             disabled={
-              !runId ||
-              !liveReport.data ||
-              liveReport.isError ||
+              !reportRunId ||
+              !reportHtml ||
               pdfDownloading
             }
           >
@@ -186,7 +194,29 @@ export function ReportsPage() {
         </div>
       )}
 
-      {/* Report Document */}
+      {/* The API preview uses the same saved snapshot as both exports. */}
+      {showBackendReport ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Saved assessment report</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {reportHtml ? (
+              <iframe title="Saved assessment report" srcDoc={reportHtml}
+                sandbox="" className="h-[75vh] w-full rounded border border-border bg-white" />
+            ) : liveReport.isError && reportRunId ? (
+              <div role="alert" className="space-y-2 text-sm text-destructive">
+                <p>{liveReport.error?.message ?? 'Unable to load report.'}</p>
+                <Button variant="outline" onClick={() => liveReport.refetch()}>Retry report</Button>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {reportRunId ? 'Loading saved report...' : 'The report will be available when the assessment finishes.'}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      ) : (
       <Card className="print:border-none print:shadow-none">
         <CardHeader className="border-b border-border pb-6">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -390,6 +420,7 @@ export function ReportsPage() {
           </section>
         </CardContent>
       </Card>
+      )}
     </div>
   )
 }

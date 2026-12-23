@@ -198,6 +198,7 @@ export interface Competitor {
 export interface AssessmentRequest {
   profile_id: string
   scenario?: FinanceInput | null
+  advanced_finance?: AdvancedFinanceRequest | null
 }
 
 export interface Accepted {

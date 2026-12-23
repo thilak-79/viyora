@@ -361,11 +361,11 @@ export function FinancialAnalysisPage() {
   }
 
   const handleSaveScenario = async () => {
-    if (!scenario || !profileId || createAssessment.isPending) return
+    if (!request || !profileId || createAssessment.isPending) return
     setAssessmentError(null)
     try {
       const accepted = await createAssessment.mutateAsync({
-        body: { profile_id: profileId, scenario },
+        body: { profile_id: profileId, scenario: request.scenario, advanced_finance: request },
       })
       setRunId(accepted.run_id)
     } catch (err) {
@@ -474,12 +474,12 @@ export function FinancialAnalysisPage() {
               <Play className="h-4 w-4 mr-1.5" />
               {calculating ? 'Calculating...' : 'Calculate Financial Analysis'}
             </Button>
-            <Button variant="outline" disabled={!scenario || !profileId || createAssessment.isPending} onClick={handleSaveScenario}>
+            <Button variant="outline" disabled={!request || !profileId || createAssessment.isPending} onClick={handleSaveScenario}>
               {createAssessment.isPending ? 'Submitting...' : 'Run Backend Scenario for Report'}
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            Calculate uses the current inputs without creating an assessment. Run Backend Scenario saves the basic loan scenario to a new assessment; advanced results are not yet included in exported reports.
+            Calculate uses the current inputs without creating an assessment. Run Backend Scenario saves the current basic and advanced financial inputs to a new assessment. The server calculates and saves the report results.
           </p>
           {calculationError && calculationError.key === key && (
             <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{calculationError.message}</div>

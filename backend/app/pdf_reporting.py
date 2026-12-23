@@ -11,6 +11,7 @@ from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, Spacer, 
 
 from app.reporting import report_body
 from app.schemas.models import AssessmentResponse, BusinessProfile
+from app.schemas.advanced_finance import AdvancedFinanceResponse
 
 GREEN = colors.HexColor("#07583d")
 TEXT = colors.HexColor("#172b22")
@@ -81,7 +82,10 @@ def _blocks(element, width):
         raise ValueError(f"Unsupported report block: {element.tag}")
 
 
-def render_pdf(profile: BusinessProfile, result: AssessmentResponse) -> bytes:
+def render_pdf(
+    profile: BusinessProfile, result: AssessmentResponse,
+    advanced_finance: AdvancedFinanceResponse | None = None,
+) -> bytes:
     buffer = BytesIO()
     title = f"Viyora - {profile.business_name or 'Business Assessment'}"
     doc = SimpleDocTemplate(
@@ -90,7 +94,7 @@ def render_pdf(profile: BusinessProfile, result: AssessmentResponse) -> bytes:
     )
     # report_body escapes every field and creates controlled, XML-compatible
     # markup. The same sections are rendered into the HTML and PDF responses.
-    body = ElementTree.fromstring("<body>" + report_body(profile, result) + "</body>")
+    body = ElementTree.fromstring("<body>" + report_body(profile, result, advanced_finance) + "</body>")
     story = [block for element in body for block in _blocks(element, doc.width - 12)]
 
     def footer(canvas, document):

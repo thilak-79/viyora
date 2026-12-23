@@ -1,7 +1,7 @@
 """Additive contracts for stateless Module 4 financial analysis."""
 from typing import Annotated
-from pydantic import Field, StrictInt, StrictStr
-from app.schemas.models import Contract, FinanceInput, FinanceResult, Money
+from pydantic import Field, StrictInt, StrictStr, model_validator
+from app.schemas.models import AssessmentRequest, Contract, FinanceInput, FinanceResult, Money
 
 class BreakEvenInput(Contract):
     monthly_fixed_cost_lkr: Money
@@ -55,3 +55,13 @@ class AdvancedFinanceResponse(Contract):
         "Revenue, operating costs and existing debt payments are assumed constant. "
         "No additional loan fees, taxes or irregular cash flows are modeled."
     )
+
+
+class AssessmentWithFinanceRequest(AssessmentRequest):
+    advanced_finance: AdvancedFinanceRequest | None = None
+
+    @model_validator(mode="after")
+    def matching_scenarios(self):
+        if self.advanced_finance is not None and self.scenario != self.advanced_finance.scenario:
+            raise ValueError("Advanced finance scenario must match the assessment scenario")
+        return self
