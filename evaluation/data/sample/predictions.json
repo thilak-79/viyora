@@ -1,0 +1,4 @@
+[{"case_id":"C001","predicted_status":"potentially_eligible"},
+ {"case_id":"C002","predicted_status":"potentially_ineligible"},
+ {"case_id":"C003","predicted_status":"potentially_eligible"},
+ {"case_id":"C004","predicted_status":"closed"}]

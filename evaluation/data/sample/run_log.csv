@@ -1,0 +1,5 @@
+case_id,state,latency_s
+C001,completed,2.1
+C002,completed,3.4
+C003,partial,5.0
+C004,failed,60.0
