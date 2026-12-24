@@ -41,7 +41,8 @@ def enrich(profile, fetch=core.overpass_fetch, snapshot_dir=SNAPSHOT_DIR) -> dic
             if first:
                 result = core.enrich(p, fetch=core.snapshot_fetch(snap))
                 retrieved = _when(first["retrieved_at"])
-                extra.append(f"Live lookup failed; showing cached OpenStreetMap data from {first['retrieved_at']}.")
+                extra.append(f"Live lookup failed; showing cached OpenStreetMap data saved {first['retrieved_at']}"
+                             + (f" (map data dated {first['data_date']})." if first.get("data_date") else "."))
 
     s = result.competitor_summary
     if s:

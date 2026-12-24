@@ -1,0 +1,166 @@
+{
+  "readiness": [
+    {
+      "step_id": "reg_01",
+      "action": "If trading as a sole proprietorship or a partnership of 2-20, register the business name. New certificates are issued by the Divisional Secretariat where the business is located. Documents include a request letter, Grama Niladhari report certified by the Divisional Secretary, trade licence or council payment receipt, NIC copies, land ownership details and a photo of the site and nameplate.",
+      "state": "needs_review",
+      "source_url": "https://www.tourism.cp.gov.lk/en/tourism-business-registration",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "lic_01",
+      "action": "Ask the local council for a trade licence (or a payment receipt where no licence is granted). The province asks for one of these when you register the business name.",
+      "state": "needs_review",
+      "source_url": "https://www.tourism.cp.gov.lk/en/tourism-business-registration",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "cmp_01",
+      "action": "Only if you want a private company: get name approval, then file Form 1, Form 18, Form 19 and two copies of the Articles of Association with the Registrar of Companies.",
+      "state": "needs_review",
+      "source_url": "https://srilankatradeportal.gov.lk/index.php?r=searchProcedure%2Fview1&id=40",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "tax_01",
+      "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC.",
+      "state": "needs_review",
+      "source_url": "https://www.ird.gov.lk/en/Downloads/SiteAssets/TPR_Guidelines_2026_E.pdf",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "food_01",
+      "action": "Apply to register the bakery premises with the Food Authority, with certified documents, food handlers' medical report and processing fee. The certificate is valid for two years; apply to renew three months before it expires.",
+      "state": "needs_review",
+      "source_url": "https://faolex.fao.org/docs/pdf/srl195987.pdf",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "food_02",
+      "action": "Before employing food handlers, have each certified fit by a Medical Officer registered with the Sri Lanka Medical Council. Handlers must wear protective clothing including head covering, gloves, masks and footwear.",
+      "state": "needs_review",
+      "source_url": "https://www.eohfs.health.gov.lk/food/images/pdf/regulations/food_hygiene_regulations_2011_en.pdf",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "env_01",
+      "action": "Check the Environmental Protection Licence for your daily flour input: under 250 kg is Part D (local authority); 250 to under 1000 kg is Part C and 1000 kg or more is Part B (Central Environmental Authority).",
+      "state": "needs_review",
+      "source_url": "https://www.cea.lk/web/images/pdf/2022/Act/2264-18_E.pdf",
+      "retrieved_at": null
+    }
+  ],
+  "competitors": [
+    {
+      "name": "Oak Ray Bakers",
+      "category": "bakery",
+      "lat": 7.2882734,
+      "lon": 80.6321894,
+      "source_url": "https://www.openstreetmap.org/way/540219464",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Devon bakery",
+      "category": "bakery",
+      "lat": 7.2902728,
+      "lon": 80.6303075,
+      "source_url": "https://www.openstreetmap.org/node/6049077086",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "The Bake House",
+      "category": "bakery",
+      "lat": 7.2932136,
+      "lon": 80.6364829,
+      "source_url": "https://www.openstreetmap.org/node/11017501506",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Delight Baker's Kandy",
+      "category": "bakery",
+      "lat": 7.293185,
+      "lon": 80.6367337,
+      "source_url": "https://www.openstreetmap.org/node/12135376211",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Wasana Bakers",
+      "category": "bakery",
+      "lat": 7.2937881,
+      "lon": 80.6371735,
+      "source_url": "https://www.openstreetmap.org/way/1077597192",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Rathnayka Bakers",
+      "category": "bakery",
+      "lat": 7.2940567,
+      "lon": 80.6381132,
+      "source_url": "https://www.openstreetmap.org/node/13516943743",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Devon Bakers Best",
+      "category": "bakery",
+      "lat": 7.2957696,
+      "lon": 80.6358738,
+      "source_url": "https://www.openstreetmap.org/node/11019538505",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Devon Bekers",
+      "category": "bakery",
+      "lat": 7.2858503,
+      "lon": 80.6260212,
+      "source_url": "https://www.openstreetmap.org/node/4091987359",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Unnamed",
+      "category": "bakery",
+      "lat": 7.2993557,
+      "lon": 80.6366154,
+      "source_url": "https://www.openstreetmap.org/node/2019618056",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Fine bakers",
+      "category": "bakery",
+      "lat": 7.2841869,
+      "lon": 80.6263658,
+      "source_url": "https://www.openstreetmap.org/node/5212527923",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Perera & Sons",
+      "category": "bakery",
+      "lat": 7.2875039,
+      "lon": 80.6232041,
+      "source_url": "https://www.openstreetmap.org/node/3235663781",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Unnamed",
+      "category": "bakery",
+      "lat": 7.2838847,
+      "lon": 80.6239394,
+      "source_url": "https://www.openstreetmap.org/node/11734795050",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Rathnayake Bakery",
+      "category": "bakery",
+      "lat": 7.2978732,
+      "lon": 80.6502118,
+      "source_url": "https://www.openstreetmap.org/node/10692988231",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    }
+  ],
+  "warnings": [
+    "Some readiness steps are unverified; check with the issuing authority.",
+    "Coverage is incomplete; OpenStreetMap data may be missing or outdated.",
+    "Map data (c) OpenStreetMap contributors (ODbL): https://www.openstreetmap.org/copyright",
+    "Live lookup failed; showing cached OpenStreetMap data saved 2026-12-24 (map data dated 2026-12-23).",
+    "Indicative only: 13 observed OpenStreetMap bakery records within 2000 m of the Kandy centre. Counts cover observed OpenStreetMap records only, not total market size."
+  ]
+}
