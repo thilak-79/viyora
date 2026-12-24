@@ -52,13 +52,17 @@ def overpass_fetch(lat: float, lon: float, radius_m: int, tags: list) -> list[di
     return out
 
 
+def _norm(value):
+    return value.strip().lower() if isinstance(value, str) else value
+
+
 def _readiness(profile: dict) -> list[ReadinessStep]:
     steps = []
     for s in json.loads((DATA / "readiness_steps.json").read_text(encoding="utf-8")):
         cond = s.get("applies_if", {})
-        if any(profile.get(k) not in v for k, v in cond.items()):
+        if any(_norm(profile.get(k)) not in v for k, v in cond.items()):
             continue
-        verified = bool(s.get("source_url") and s.get("retrieved_at"))
+        verified = bool(s.get("verified") and s.get("source_url") and s.get("retrieved_at"))
         steps.append(ReadinessStep(
             step_id=s["step_id"], action=s["action"],
             state="confirmed" if verified else "needs_review",
