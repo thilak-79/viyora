@@ -1,17 +1,25 @@
 from typing import Annotated
 from uuid import UUID, uuid4
-from html import escape
+from app.reporting import render_report
+from app.pdf_reporting import render_pdf
 from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from sqlalchemy import text, select, inspect
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from pydantic import ValidationError
 from app.api.deps import owner_hash, db_session, missing
 from app.db import repository as repo
+from app.api.advanced_finance import calculate_advanced_finance
+from app.schemas.advanced_finance import AssessmentWithFinanceRequest
+from app.eligibility.ranking import rank as rank_opportunities
+from app.schemas.ranking import (
+    OpportunityPreference, OpportunityRankingResponse,
+    RankedOpportunityItem, ExcludedOpportunity,
+)
 from app.db.models import ProfileRow, RunRow, utcnow
 from app.schemas.models import (
-    ProfileInput, BusinessProfile, ProfilePatch, AssessmentRequest,
+    ProfileInput, BusinessProfile, ProfilePatch,
     AssessmentResponse, Accepted, Opportunity,
 )
 
@@ -63,22 +71,31 @@ def patch_profile(profile_id:UUID,body:ProfilePatch,owner:Owner,db:DB):
     return repo.profile_model(row)
 
 @router.post("/assessments",response_model=Accepted,status_code=202)
-def create_run(body:AssessmentRequest,request:Request,background_tasks:BackgroundTasks,owner:Owner,db:DB,
+def create_run(body:AssessmentWithFinanceRequest,request:Request,background_tasks:BackgroundTasks,owner:Owner,db:DB,
                idempotency_key:Annotated[str|None,Header(alias="Idempotency-Key",max_length=128)]=None):
     profile=repo.find_profile(db,body.profile_id,owner)
     if not profile: missing()
-    digest=repo.req_hash(body.model_dump(mode="json"))
+    # Keep old idempotency digests unchanged for requests without advanced inputs.
+    payload = body.model_dump(mode="json")
+    if body.advanced_finance is None:
+        payload.pop("advanced_finance")
+    digest=repo.req_hash(payload)
     if idempotency_key:
         existing=repo.find_idempotent(db,owner,idempotency_key)
         if existing:
             if existing.request_hash != digest:
                 raise HTTPException(409,detail="Idempotency key reused for a different request")
             return Accepted(run_id=existing.run_id,state=existing.state)
+    saved_result = {}
+    if body.advanced_finance is not None:
+        saved_result["advanced_finance"] = calculate_advanced_finance(
+            body.advanced_finance
+        ).model_dump(mode="json")
     row=RunRow(run_id=str(uuid4()),owner_hash=owner,profile_id=str(body.profile_id),
                profile_snapshot=repo.profile_model(profile).model_dump(mode="json"),
                scenario=body.scenario.model_dump(mode="json") if body.scenario else None,
                state="queued",data_mode=request.app.state.settings.data_mode,
-               result={},idempotency_key=idempotency_key,request_hash=digest)
+               result=saved_result,idempotency_key=idempotency_key,request_hash=digest)
     db.add(row)
     try:
         db.commit()
@@ -97,6 +114,80 @@ def get_run(run_id:UUID,owner:Owner,db:DB):
     if not row: missing()
     return repo.response_model(row)
 
+@router.get("/assessments/{run_id}/ranking", response_model=OpportunityRankingResponse)
+def get_opportunity_ranking(
+    run_id: UUID,
+    owner: Owner,
+    db: DB,
+    response: Response,
+    preferred_type: OpportunityPreference | None = None,
+):
+    """Rank only the caller's saved, internally consistent assessment snapshot."""
+    row = repo.find_run(db, run_id, owner)
+    if not row:
+        missing()
+    if row.state not in ("completed", "partial"):
+        raise HTTPException(409, detail="Ranking requires a completed or partial assessment")
+
+    as_of = utcnow()
+    try:
+        result = repo.response_model(row)
+        ranked = rank_opportunities(
+            result.results,
+            result.opportunities,
+            preferred_type=preferred_type,
+            as_of=as_of,
+        )
+        items = [
+            RankedOpportunityItem.model_validate(item, from_attributes=True)
+            for item in ranked
+        ]
+        results_by_id = {item.opportunity_id: item for item in result.results}
+        excluded = []
+        for opportunity in result.opportunities:
+            checked = results_by_id[opportunity.opportunity_id]
+            if opportunity.state == "closed" or checked.status == "closed":
+                reason = "closed"
+            elif opportunity.deadline_at is not None and opportunity.deadline_at <= as_of:
+                reason = "expired"
+            else:
+                continue
+            excluded.append(ExcludedOpportunity(
+                opportunity_id=opportunity.opportunity_id,
+                reason=reason,
+            ))
+    except ValueError:
+        # Do not soften missing rule checks into a misleading ranking.
+        raise HTTPException(
+            409,
+            detail="Ranking unavailable: saved results are incomplete or inconsistent. "
+                   "Review the assessment or start a new run.",
+        ) from None
+
+    warnings = []
+    if result.data_mode == "demo":
+        warnings.append("DEMO MODE: synthetic opportunities and preliminary eligibility only.")
+    if result.state == "partial":
+        warnings.append("Partial assessment: ranking covers only the consistent saved opportunities.")
+    if any(item.availability == "unknown" for item in items):
+        warnings.append("Some opportunity availability is unknown; verify with the issuer.")
+    if not items:
+        warnings.append("No rankable entries in this assessment; this does not establish that no real opportunities exist.")
+
+    response.headers["Cache-Control"] = "no-store"
+    return OpportunityRankingResponse(
+        run_id=result.run_id,
+        state=result.state,
+        data_mode=result.data_mode,
+        assessment_updated_at=result.updated_at,
+        as_of=as_of,
+        preferred_type=preferred_type,
+        ranked_opportunities=items,
+        excluded_opportunities=excluded,
+        warnings=warnings,
+    )
+
+
 @router.get("/opportunities/{opportunity_id}",response_model=Opportunity)
 def opportunity_detail(opportunity_id:str,owner:Owner,db:DB,run_id:UUID):
     # run_id required: same opportunity may change between snapshots.
@@ -107,36 +198,51 @@ def opportunity_detail(opportunity_id:str,owner:Owner,db:DB,run_id:UUID):
             return Opportunity.model_validate(candidate)
     missing()
 
-@router.get("/assessments/{run_id}/report",response_class=HTMLResponse)
-def report(run_id:UUID,owner:Owner,db:DB):
-    row=repo.find_run(db,run_id,owner)
-    if not row: missing()
-    if row.state in ("queued","running"):
-        raise HTTPException(409,detail="Assessment is not ready")
-    result=repo.response_model(row)
-    esc=lambda v:escape(str(v),quote=True)
-    title=f"Viyora assessment {result.run_id}"
-    blocks=[f"<h1>{esc(title)}</h1>",
-            f"<p>State: {esc(result.state)} | Mode: {esc(result.data_mode)}</p>",
-            f"<p>{esc(result.disclaimer)}</p>"]
-    for warning in result.warnings: blocks.append(f"<p><strong>Warning:</strong> {esc(warning)}</p>")
-    lookup={item.opportunity_id:item for item in result.opportunities}
-    for r in result.results:
-        opp=lookup.get(r.opportunity_id)
-        blocks.append(f"<h2>{esc(opp.title if opp else r.opportunity_id)}</h2><p>{esc(r.status)}</p>")
-        for ch in r.checks:
-            blocks.append(f"<p>{esc(ch.rule_id)}: {esc(ch.status)} — {esc(ch.reason)}</p>")
-        for ev in opp.evidence if opp else []:
-            blocks.append(f'<p>Evidence {esc(ev.evidence_id)}: <a href="{esc(ev.source_url)}" rel="noreferrer">{esc(ev.source_url)}</a> | Page {esc(ev.page)} | {esc(ev.quote)}</p>')
-        for warning in r.warnings: blocks.append(f"<p>{esc(warning)}</p>")
-        if r.missing_documents: blocks.append(f"<p>Missing: {esc(', '.join(r.missing_documents))}</p>")
-    for f in result.financial_scenarios:
-        blocks.append(f"<h2>Illustrative financial scenario</h2><p>Principal: LKR {esc(f.assumptions.principal_lkr)}; annual rate: {esc(f.assumptions.annual_interest_rate_pct)}%; months: {esc(f.assumptions.months)}</p><p>Estimated monthly payment: LKR {esc(f.monthly_payment_lkr)}; estimated interest: LKR {esc(f.total_interest_lkr)}</p><p>{esc(f.disclaimer)}</p>")
-    if result.readiness:
-        blocks.append("<h2>Readiness</h2>")
-        for step in result.readiness: blocks.append(f"<p>{esc(step.action)} — {esc(step.state)}</p>")
-    if result.competitors:
-        blocks.append("<h2>Observed competitor records</h2>")
-        for item in result.competitors: blocks.append(f"<p>{esc(item.name)} ({esc(item.category)})</p>")
-    return HTMLResponse("<!doctype html><html lang='en'><head><meta charset='utf-8'><title>"+esc(title)+"</title></head><body>"+"".join(blocks)+"</body></html>",
-        headers={"Content-Security-Policy":"default-src 'none'; style-src 'none'; base-uri 'none'; frame-ancestors 'none'","Cache-Control":"no-store"})
+def _report_finance(row):
+    try:
+        return repo.saved_advanced_finance(row)
+    except ValueError:
+        raise HTTPException(
+            409, detail="Saved advanced financial analysis is inconsistent. Create a new assessment."
+        ) from None
+
+
+@router.get("/assessments/{run_id}/report", response_class=HTMLResponse)
+def report(run_id: UUID, owner: Owner, db: DB):
+    row = repo.find_run(db, run_id, owner)
+    if not row:
+        missing()
+    if row.state in ("queued", "running"):
+        raise HTTPException(409, detail="Assessment is not ready")
+    result = repo.response_model(row)
+    snapshot = BusinessProfile.model_validate(row.profile_snapshot)
+    return HTMLResponse(
+        render_report(snapshot, result, _report_finance(row)),
+        headers={
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            "Cache-Control": "no-store",
+        },
+    )
+
+@router.get(
+    "/assessments/{run_id}/report/pdf",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}, "description": "PDF report attachment"}},
+)
+def report_pdf(run_id: UUID, owner: Owner, db: DB):
+    row = repo.find_run(db, run_id, owner)
+    if not row:
+        missing()
+    if row.state in ("queued", "running"):
+        raise HTTPException(409, detail="Assessment is not ready")
+    snapshot = BusinessProfile.model_validate(row.profile_snapshot)
+    result = repo.response_model(row)
+    return Response(
+        content=render_pdf(snapshot, result, _report_finance(row)),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="viyora-report-{run_id}.pdf"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

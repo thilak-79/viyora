@@ -4,7 +4,8 @@ from time import perf_counter
 from app.observability import event
 from sqlalchemy import select, update
 from app.db.models import ProfileRow, RunRow, utcnow
-from app.schemas.models import AssessmentResponse, BusinessProfile
+from app.schemas.models import AssessmentResponse, BusinessProfile, FinanceInput
+from app.schemas.advanced_finance import AdvancedFinanceResponse
 
 def hash_value(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
@@ -29,11 +30,23 @@ def aware(v):
 
 def response_model(row):
     return AssessmentResponse.model_validate({
-        **row.result,
+        **{key: value for key, value in row.result.items() if key != "advanced_finance"},
         "run_id":row.run_id,"profile_id":row.profile_id,"state":row.state,
         "data_mode":row.data_mode,"created_at":aware(row.created_at),
         "updated_at":aware(row.updated_at)
     })
+
+def saved_advanced_finance(row) -> AdvancedFinanceResponse | None:
+    """Validate the stored calculation against the original loan inputs."""
+    raw = row.result.get("advanced_finance")
+    if raw is None:
+        return None
+    saved = AdvancedFinanceResponse.model_validate(raw)
+    scenario = FinanceInput.model_validate(row.scenario)
+    if saved.assumptions.scenario != scenario or saved.loan.assumptions != scenario:
+        raise ValueError("Saved financial assumptions do not match the assessment")
+    return saved
+
 
 def process_run(run_id, factory, graph):
     """Runs after 202 response. New DB sessions; never reuse request transaction."""
@@ -54,6 +67,7 @@ def process_run(run_id, factory, graph):
         row = db.get(RunRow, str(run_id))
         profile_snapshot = row.profile_snapshot
         scenario = row.scenario
+        advanced_finance = row.result.get("advanced_finance")
         db.commit()
     started = perf_counter()
     event("assessment_started", run_id=str(run_id))
@@ -72,6 +86,8 @@ def process_run(run_id, factory, graph):
         logger.error("Graph run failed: %s",run_id)
         state="failed"
         result={"warnings":["Assessment could not be completed. Start a new run."],"trace":[]}
+    if advanced_finance is not None:
+        result["advanced_finance"] = advanced_finance
     result["workflow_duration_ms"] = round((perf_counter() - started) * 1000, 2)
     with factory() as db:
         row=db.get(RunRow,str(run_id))
