@@ -44,3 +44,15 @@ def test_snapshot_keeps_ids_through_the_fallback(tmp_path):
 def test_zero_records_is_not_called_no_competitors():
     out = data(service.enrich({"sector": "bakery", "district": "Kandy"}, fetch=lambda *a: [], snapshot_dir="nowhere"))
     assert any("does not mean" in w for w in out["warnings"])
+
+
+def test_empty_snapshot_reports_zero_observed_not_unavailable(tmp_path):
+    osm_snapshot.write("tailoring", [], tmp_path / "osm_kandy_tailoring.csv", "2026-12-23")
+
+    def down(*a):
+        raise OSError("offline")
+
+    out = data(service.enrich({"sector": "tailoring", "district": "Kandy"}, fetch=down, snapshot_dir=tmp_path))
+    text = " ".join(out["warnings"])
+    assert out["competitors"] == [] and "does not mean" in text and "2026-12-23" in text
+    assert "temporarily unavailable" not in text

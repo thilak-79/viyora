@@ -4,7 +4,7 @@ From a Geofabrik extract (needs: pip install osmium):
 From the live Overpass server:
     python tools/osm_snapshot.py --all
 Records are from OpenStreetMap contributors (ODbL). Counts cover observed records only."""
-import argparse, csv, re, sys
+import argparse, csv, json, re, sys
 from datetime import date
 from pathlib import Path
 
@@ -62,6 +62,9 @@ def write(sector, elements, out, data_date=""):
                         "retrieved_at": date.today().isoformat(), "source_url": record_url(e.get("id")),
                         "data_date": data_date,
                         "matched_tag": matched_tag(e.get("tags", {}), CATEGORY_TAGS[sector])})
+    # A zero-record CSV has no rows to carry the date, so record that the search did run.
+    Path(out).with_suffix(".meta.json").write_text(json.dumps(
+        {"retrieved_at": date.today().isoformat(), "data_date": data_date, "records": len(kept)}), encoding="utf-8")
     return len(kept), inactive, repeats
 
 

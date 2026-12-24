@@ -32,6 +32,10 @@
   "competitors": [],
   "warnings": [
     "Some readiness steps are unverified; check with the issuing authority.",
-    "Competitor data temporarily unavailable."
+    "Coverage is incomplete; OpenStreetMap data may be missing or outdated.",
+    "Map data (c) OpenStreetMap contributors (ODbL): https://www.openstreetmap.org/copyright",
+    "No matching records observed. This does not mean there are no competitors.",
+    "Live lookup failed; showing cached OpenStreetMap data saved 2026-12-24 (map data dated 2026-12-23).",
+    "Indicative only: 0 observed OpenStreetMap tailoring records within 2000 m of the Kandy centre. Counts cover observed OpenStreetMap records only, not total market size."
   ]
 }
