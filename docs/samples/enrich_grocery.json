@@ -23,7 +23,7 @@
     },
     {
       "step_id": "tax_01",
-      "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC.",
+      "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC. Partnerships and companies need different documents; see the IRD guide.",
       "state": "needs_review",
       "source_url": "https://www.ird.gov.lk/en/Downloads/SiteAssets/TPR_Guidelines_2026_E.pdf",
       "retrieved_at": "2026-12-22T00:00:00+05:30"

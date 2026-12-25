@@ -9,7 +9,7 @@
     },
     {
       "step_id": "tax_01",
-      "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC.",
+      "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC. Partnerships and companies need different documents; see the IRD guide.",
       "state": "needs_review",
       "source_url": "https://www.ird.gov.lk/en/Downloads/SiteAssets/TPR_Guidelines_2026_E.pdf",
       "retrieved_at": "2026-12-22T00:00:00+05:30"
@@ -23,7 +23,7 @@
     },
     {
       "step_id": "food_02",
-      "action": "Before employing food handlers, have each certified fit by a Medical Officer registered with the Sri Lanka Medical Council. Handlers must wear protective clothing including head covering, gloves, masks and footwear.",
+      "action": "Before employing food handlers, have each certified fit by a Medical Officer registered with the Sri Lanka Medical Council. Handlers must wear protective clothing including head covering, gloves, masks and footwear. Medical examinations are repeated as the area Medical Officer of Health decides.",
       "state": "needs_review",
       "source_url": "https://www.eohfs.health.gov.lk/food/images/pdf/regulations/food_hygiene_regulations_2011_en.pdf",
       "retrieved_at": "2026-12-22T00:00:00+05:30"

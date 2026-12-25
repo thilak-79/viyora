@@ -9,7 +9,7 @@
 | SMED-turnover | "annual turnover more than Rs. 20.0Mn and not exceeding Rs. 1.0Bn" | https://www.peoplesbank.lk/roastoth/2025/02/SMED-English.pdf |
 | SMED-registration | "Should have a Business Registration" | same |
 | PPL-turnover | "annual turnover up to Rs. 25.0 Mn" | https://www.peoplesbank.lk/roastoth/2025/07/KFD_Peoples-Power-Loan-Scheme-English.pdf |
-| PPL-amount | Maximum "Rs. 5.0 Mn." | same |
+| PPL-amount | "Facility Amount Rs. 5.0 Mn." (read as a cap: assumption) | same |
 | PPL-registration | "must submit the Business Registration for loans exceeding Rs.1.0Mn" | same |
 
 Whether either scheme is still open is not confirmed.
@@ -18,6 +18,7 @@ Whether either scheme is still open is not confirmed.
 1. Any failed rule gives potentially_ineligible. Otherwise any unknown rule gives insufficient_information. Otherwise potentially_eligible.
 2. Conditions the profile cannot hold (age, defaulter, current account, viability, sector priority, own contribution) are listed as manual review and do NOT change the label.
 3. Annual turnover = 12 x monthly_revenue_lkr. This is our assumption.
+4. People's Power "Rs. 5.0 Mn." appears under "Facility Amount" without the word "Maximum". Treating it as a cap is our assumption.
 
 If the reviewer rejects a choice, relabel before running anything.
 

@@ -17,7 +17,7 @@
   "source_id": "rs_007",
   "locator": "Business Name Registration, list of documents",
   "verified": false,
-  "review_note": ""
+  "review_note": "AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
  },
  {
   "step_id": "lic_01",
@@ -33,7 +33,7 @@
   "source_id": "rs_007",
   "locator": "Documents list, items 3-4",
   "verified": false,
-  "review_note": "Conflict: the Kandy council page (rs_004) asks for a business registration certificate first. Phone the council."
+  "review_note": "Conflict: the Kandy council page (rs_004) asks for a business registration certificate first. Phone the council. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
  },
  {
   "step_id": "cmp_01",
@@ -50,11 +50,11 @@
   "source_id": "rs_006",
   "locator": "Manual registration: documents and steps",
   "verified": false,
-  "review_note": "Page looks old (forms dated 2017-2018). Fees deliberately left out."
+  "review_note": "Page looks old (forms dated 2017-2018). Fees deliberately left out. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
  },
  {
   "step_id": "tax_01",
-  "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC.",
+  "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC. Partnerships and companies need different documents; see the IRD guide.",
   "applies_if": {},
   "institution": "Inland Revenue Department",
   "source_url": "https://www.ird.gov.lk/en/Downloads/SiteAssets/TPR_Guidelines_2026_E.pdf",
@@ -62,7 +62,7 @@
   "source_id": "rs_001",
   "locator": "Obtaining a TIN, supporting documents (PDF page 2)",
   "verified": false,
-  "review_note": ""
+  "review_note": "AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
  },
  {
   "step_id": "food_01",
@@ -78,11 +78,11 @@
   "source_id": "rs_002",
   "locator": "Regulations 2, 10, 18; Schedule II F",
   "verified": false,
-  "review_note": "Regulation 22 exempts certain certified premises. Check for later amendments. Bakery fee is not listed by name in Schedule V."
+  "review_note": "Regulation 22 exempts certain certified premises. Check for later amendments. Bakery fee is not listed by name in Schedule V. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
  },
  {
   "step_id": "food_02",
-  "action": "Before employing food handlers, have each certified fit by a Medical Officer registered with the Sri Lanka Medical Council. Handlers must wear protective clothing including head covering, gloves, masks and footwear.",
+  "action": "Before employing food handlers, have each certified fit by a Medical Officer registered with the Sri Lanka Medical Council. Handlers must wear protective clothing including head covering, gloves, masks and footwear. Medical examinations are repeated as the area Medical Officer of Health decides.",
   "applies_if": {
    "sector": [
     "bakery"
@@ -94,7 +94,7 @@
   "source_id": "rs_003",
   "locator": "Regulations 11 and 12(1) (PDF page 5)",
   "verified": false,
-  "review_note": "Check for later amendments."
+  "review_note": "Check for later amendments. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
  },
  {
   "step_id": "env_01",
@@ -110,6 +110,6 @@
   "source_id": "rs_008",
   "locator": "Gazette 2264/18: B item 23, C item 16, D item 15",
   "verified": false,
-  "review_note": "Issuing bodies are from rs_005. BOI-registered businesses apply through the BOI."
+  "review_note": "Issuing bodies are from rs_005. BOI-registered businesses apply through the BOI. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
  }
 ]
