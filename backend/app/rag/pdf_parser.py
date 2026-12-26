@@ -354,6 +354,19 @@ def parse_html_bytes(source_id: str, data: bytes, encoding: str = "utf-8") -> Pa
     for tag in soup.find_all(["script", "style", "nav", "header", "footer", "aside", "noscript"]):
         tag.decompose()
 
+    # Also strip common mega-menu / navigation / cookie / calculator wrappers
+    noise_tokens = ("menu", "navbar", "nav-", "sidebar", "footer", "header", "breadcrumb", "cookie")
+    for elem in list(soup.find_all(True)):
+        if getattr(elem, "attrs", None) is None:
+            continue
+        classes = " ".join(elem.get("class") or []).lower()
+        elem_id = (elem.get("id") or "").lower()
+        role = (elem.get("role") or "").lower()
+        if role in ("navigation", "banner", "contentinfo") or any(
+            tok in classes or tok in elem_id for tok in noise_tokens
+        ):
+            elem.decompose()
+
     root = soup.find("main") or soup.find("article") or soup.body or soup
     sections: list[ParsedPage] = []
     current_section: str | None = title
