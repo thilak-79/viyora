@@ -1,0 +1,100 @@
+{
+  "fixture_version": "1.0",
+  "is_synthetic_contract_fixture": true,
+  "notes": "Contract-compliant sample loan and tender Opportunity JSON for Member 1, Member 2, and Member 4 integration testing. Real source verification is tracked separately in data/manifests/sources_manifest.csv.",
+  "opportunities": [
+    {
+      "opportunity_id": "sample_loan_sme_001",
+      "type": "loan",
+      "title": "Sample SME Development Loan Fixture",
+      "provider": "Sample Sri Lankan Bank",
+      "state": "unknown",
+      "deadline_at": null,
+      "is_demo": true,
+      "rules": [
+        {
+          "rule_id": "rule_001",
+          "field": "documents",
+          "operator": "document_present",
+          "expected": "business_registration",
+          "mandatory": true,
+          "evidence_ids": ["evidence_001"]
+        },
+        {
+          "rule_id": "rule_002",
+          "field": "years_operating",
+          "operator": "gte",
+          "expected": 2,
+          "mandatory": true,
+          "evidence_ids": ["evidence_002"]
+        },
+        {
+          "rule_id": "rule_003",
+          "field": "repayment_capacity",
+          "operator": "review_required",
+          "expected": "Requires branch officer assessment of cash flow and collateral.",
+          "mandatory": true,
+          "evidence_ids": ["evidence_002"]
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "evidence_001",
+          "source_id": "sample_ln_001",
+          "source_url": "https://example.invalid/sample-sme-loan.pdf",
+          "page": 1,
+          "quote": "SYNTHETIC FIXTURE: Applicants must submit a valid Business Registration Certificate.",
+          "retrieved_at": "2026-12-26T12:00:00Z",
+          "section": "Required Documents"
+        },
+        {
+          "evidence_id": "evidence_002",
+          "source_id": "sample_ln_001",
+          "source_url": "https://example.invalid/sample-sme-loan.pdf",
+          "page": 1,
+          "quote": "SYNTHETIC FIXTURE: Businesses operating for at least 2 years with satisfactory repayment capacity may apply.",
+          "retrieved_at": "2026-12-26T12:00:00Z",
+          "section": "Eligibility"
+        }
+      ]
+    },
+    {
+      "opportunity_id": "sample_tender_sup_001",
+      "type": "tender",
+      "title": "Sample Government Supply Tender Fixture",
+      "provider": "Sample Ministry",
+      "state": "active",
+      "deadline_at": "2027-06-30T14:00:00+05:30",
+      "is_demo": true,
+      "rules": [
+        {
+          "rule_id": "rule_001",
+          "field": "documents",
+          "operator": "document_present",
+          "expected": "supplier_registration",
+          "mandatory": true,
+          "evidence_ids": ["evidence_001"]
+        },
+        {
+          "rule_id": "rule_002",
+          "field": "registered",
+          "operator": "eq",
+          "expected": true,
+          "mandatory": true,
+          "evidence_ids": ["evidence_001"]
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "evidence_001",
+          "source_id": "sample_tn_001",
+          "source_url": "https://example.invalid/sample-tender.pdf",
+          "page": 2,
+          "quote": "SYNTHETIC FIXTURE: Registered businesses holding valid supplier registration are invited to bid.",
+          "retrieved_at": "2026-12-26T12:00:00Z",
+          "section": "Invitation for Bids"
+        }
+      ]
+    }
+  ]
+}
