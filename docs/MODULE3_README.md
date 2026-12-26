@@ -137,6 +137,7 @@ cd backend
 ---
 
 ## 8. Known Limitations & Pending Approvals
-1. **Manual Source Verification**: All 13 readable opportunities remain `unverified` until manually reviewed in `source_verification_worksheet.csv`.
+1. **Verified Corpus vs. Live DB Ingestion**: All 15 readable source documents (13 distinct opportunities) are manually `verified` in `sources_manifest.csv` and `source_verification_worksheet.csv` (`tn_001`, `tn_005`, `tn_009` remain `unverified` and excluded), but they have not yet been ingested/embedded into a live PostgreSQL + `pgvector` database.
 2. **Database Migration `0003`**: Pending Member 1 approval; live PostgreSQL/`pgvector` and live Gemini end-to-end runs have not been executed yet.
-3. **OCR**: Scanned PDFs (`tn_001`, 9 pages of `tn_006`, 14 pages of `tn_008`) are detected and flagged `OCR_REQUIRED` rather than processed with OCR.
+3. **OCR**: Scanned PDFs (`tn_001`, `tn_009`) are detected and flagged `OCR_REQUIRED` and excluded from live discovery.
+4. **Partial IFB (`tn_004`)**: Full bidding document requires a LKR 3,500 fee; `ifb_only_paid_bidding_doc` completeness is recorded so additional requirements are not assumed absent.

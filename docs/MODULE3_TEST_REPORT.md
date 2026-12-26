@@ -13,15 +13,15 @@
 | Existing Backend + Module 4 + Module 5 Baseline | 182 | 0 | 1 | `tests\test_backend.py:115` skipped (requires `TEST_POSTGRES_URL`) |
 | `test_rag_document_ids.py` (Phase 2) | 27 | 0 | 0 | Canonical ID normalization & Module 4 `evaluate_rule` |
 | `test_rag_ingestion.py` (Phase 3) | 6 | 0 | 0 | Manifest, SHA-256, versioning, timeouts, DB sync |
-| `test_rag_pdf_parser.py` (Phase 4) | 4 | 0 | 0 | PDF pages, scanned detection, corrupted PDF, HTML |
+| `test_rag_pdf_parser.py` (Phase 4 + HTML/OCR hardening) | 7 | 0 | 0 | PDF pages, blank/divider vs scanned detection, corrupted PDF, HTML noise/carousel exclusion |
 | `test_rag_chunking.py` (Phase 4) | 3 | 0 | 0 | Deterministic IDs, overlap, DB `chunks` table |
 | `test_rag_embeddings.py` (Phase 5, mocked) | 5 | 0 | 0 | Gemini REST payload, normalization, 429/timeout, reuse |
 | `test_rag_fusion.py` (Phase 6) | 3 | 0 | 0 | RRF `k=60` math, deduplication, tie-breaking |
 | `test_rag_retrieval.py` (Phase 6, SQLite fallback) | 3 | 0 | 0 | Verified/type filtering, plan separation, DB errors |
 | `test_rag_extraction.py` (Phase 7, mocked) | 3 | 0 | 0 | JSON Schema extraction, prompt injection, bad JSON/503 |
 | `test_rag_citations.py` (Phase 7) | 6 | 0 | 0 | Quote/URL/page/contamination checks, conditional downgrade |
-| `test_rag_service.py` (Phase 8 + Module 4 compat) | 4 | 0 | 0 | E2E `discover`, cache revalidation, Module 4 `evaluate`, `LiveServices` |
-| **Total Combined Backend Suite** | **246** | **0** | **1** | **All Module 3 tests use mocks/SQLite; see Section 2** |
+| `test_rag_service.py` (Phase 8 + Module 4 compat) | 5 | 0 | 0 | E2E `discover`, cache revalidation & parser/digest invalidation, Module 4 `evaluate`, `LiveServices` |
+| **Total Combined Backend Suite** | **250** | **0** | **1** | **All Module 3 tests use mocks/SQLite; see Section 2** |
 
 ---
 
