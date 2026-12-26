@@ -44,13 +44,30 @@ def test_pdf_text_extraction_and_page_numbering():
 
 
 def test_empty_and_scanned_pdf_detection():
-    pdf_data = _make_pdf_bytes([[], ["Only 5 chars"]])
-    parsed = parse_pdf_bytes("ln_scan_001", pdf_data)
+    # Blank page and short text-only divider page (no images) should NOT trigger false-positive OCR warnings
+    pdf_data = _make_pdf_bytes([[], ["Section II: Data Sheet"]])
+    parsed = parse_pdf_bytes("ln_divider_001", pdf_data)
     assert len(parsed.pages) == 2
-    assert parsed.pages[0].is_scanned is True
-    assert parsed.pages[1].is_scanned is True
-    assert len(parsed.warnings) == 2
-    assert any("OCR required" in w for w in parsed.warnings)
+    assert parsed.pages[0].is_scanned is False
+    assert parsed.pages[1].is_scanned is False
+    assert parsed.warnings == []
+
+    # Image-bearing page with <30 alnum chars MUST be flagged as scanned / OCR required
+    from reportlab.lib.utils import ImageReader
+    from PIL import Image
+
+    img_buf = BytesIO()
+    Image.new("RGB", (50, 50), color="white").save(img_buf, format="PNG")
+    img_buf.seek(0)
+    scan_buf = BytesIO()
+    c = canvas.Canvas(scan_buf, pagesize=letter)
+    c.drawImage(ImageReader(img_buf), 72, 500, width=200, height=200)
+    c.showPage()
+    c.save()
+    scanned_parsed = parse_pdf_bytes("ln_scan_001", scan_buf.getvalue())
+    assert len(scanned_parsed.pages) == 1
+    assert scanned_parsed.pages[0].is_scanned is True
+    assert any("OCR required" in w for w in scanned_parsed.warnings)
 
 
 def test_corrupted_pdf_raises_error():
@@ -94,3 +111,81 @@ def test_html_content_extraction_and_heading_preservation():
     assert "Copyright Bank of Ceylon" not in combined
     sections = [p.section for p in parsed.pages if p.section]
     assert "Eligibility" in sections
+
+
+def test_html_preserves_main_content_inside_header_named_wrapper():
+    html = b"""
+    <html>
+      <head><title>BOC Green Loan</title></head>
+      <body>
+        <div class="navbar">Home | Loans | Rates</div>
+        <div class="accessibility-toolbar"><p>Bigger Text</p><p>Invert Colors</p></div>
+        <div class="main-content space-for-header">
+          <div class="editor-content">
+            <h4>To Purchase Solar Power Systems</h4>
+            <p>For Commercial upto Rs. 100.0 Mn, 75% of total cost or loan amount, whichever is less.</p>
+            <h4>Eligibility</h4>
+            <p>Any individual resident in Sri Lanka and businesses duly registered in Sri Lanka, with a proven income/repayment capacity.</p>
+          </div>
+        </div>
+        <div class="site-footer">Copyright BOC</div>
+      </body>
+    </html>
+    """
+    parsed = parse_html_bytes("ln_006_test", html)
+    combined = "\n".join(p.text for p in parsed.pages)
+    assert "Home | Loans | Rates" not in combined
+    assert "Bigger Text" not in combined
+    assert "Copyright BOC" not in combined
+    assert "For Commercial upto Rs. 100.0 Mn" in combined
+    assert "businesses duly registered in Sri Lanka" in combined
+    assert any(p.section == "Eligibility" for p in parsed.pages)
+
+
+def test_html_noise_only_raises_document_parse_error():
+    noise_html = b"""
+    <html>
+      <head><title>Empty Portal</title></head>
+      <body>
+        <nav>Home | About</nav>
+        <div><p>Bigger Text</p><p>Invert Colors</p><p>Highlight Links</p><p>Read Page</p></div>
+        <footer>Footer</footer>
+      </body>
+    </html>
+    """
+    with pytest.raises(DocumentParseError, match="navigation/accessibility noise"):
+        parse_html_bytes("noise_only", noise_html)
+
+
+def test_html_excludes_related_product_teaser_cards():
+    html = b"""
+    <html>
+      <head><title>BOC Sustainable Energy Loan</title></head>
+      <body>
+        <div class="main-content space-for-header">
+          <section class="account-detail section-padding">
+            <div class="editor-content">
+              <h4>To Purchase Solar Power Systems</h4>
+              <p>For Commercial upto Rs. 100.0 Mn, 75% of total cost or loan amount, whichever is less.</p>
+              <h4>Eligibility</h4>
+              <p>Any individual resident in Sri Lanka and businesses duly registered in Sri Lanka, with a proven income/repayment capacity.</p>
+            </div>
+          </section>
+          <section class="related-accounts section-padding">
+            <div class="related-accounts-slider swiper-container">
+              <h4>Siriliya Saviya</h4>
+              <p>Credit scheme to finance income generating projects for women</p>
+              <h4>SME Energizer</h4>
+              <p>Special Loan Scheme for Micro, Small and Medium Enterprises</p>
+            </div>
+          </section>
+        </div>
+      </body>
+    </html>
+    """
+    parsed = parse_html_bytes("ln_006_clean", html)
+    combined = "\n".join(p.text for p in parsed.pages)
+    assert "For Commercial upto Rs. 100.0 Mn" in combined
+    assert "businesses duly registered in Sri Lanka" in combined
+    assert "Siriliya Saviya" not in combined
+    assert "SME Energizer" not in combined

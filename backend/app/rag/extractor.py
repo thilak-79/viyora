@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import Settings
 from app.rag.document_ids import canonicalize_document_id, is_confirmed_document_id
+from app.rag.pdf_parser import PARSER_VERSION
 from app.rag.validators import TrustedChunkRecord, TrustedSourceRecord
 from app.schemas.models import Evidence, Opportunity, ProfileInput, Rule
 
@@ -174,12 +175,14 @@ def _normalize_extracted_rule(
 
 @dataclass(frozen=True)
 class CacheKey:
-    """Versioned cache key invalidating on source hash, model, or prompt changes."""
+    """Versioned cache key invalidating on source hash, parser, chunk digest, model, or prompt changes."""
 
     opportunity_id: str
     source_hashes: tuple[tuple[str, str], ...]
     llm_model: str
     prompt_version: str = EXTRACTOR_PROMPT_VERSION
+    parser_version: str = PARSER_VERSION
+    chunks_digest: str = ""
 
 
 class ExtractionCache:

@@ -8,6 +8,7 @@ validation. Never silently substitutes synthetic/demo data.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from datetime import datetime, timezone
@@ -29,6 +30,7 @@ from app.rag.extractor import (
     extract_opportunity,
 )
 from app.rag.fusion import RetrievedChunk
+from app.rag.pdf_parser import PARSER_VERSION
 from app.rag.retrieval import RetrievalConfig, RetrievalError, retrieve_for_plan
 from app.rag.validators import (
     TrustedChunkRecord,
@@ -189,11 +191,16 @@ def discover_with_dependencies(
         if not group_chunks:
             continue
 
+        chunks_digest = hashlib.sha256(
+            "".join(f"{c.chunk_id}:{c.text}" for c in group_chunks).encode("utf-8")
+        ).hexdigest()
         cache_key = CacheKey(
             opportunity_id=opp_id,
             source_hashes=tuple((sid, source_hashes[sid]) for sid in group_source_ids),
             llm_model=settings.llm_model or "unconfigured",
             prompt_version=EXTRACTOR_PROMPT_VERSION,
+            parser_version=PARSER_VERSION,
+            chunks_digest=chunks_digest,
         )
         cached = active_cache.get(cache_key)
         group_chunk_map = {c.chunk_id: c for c in group_chunks}

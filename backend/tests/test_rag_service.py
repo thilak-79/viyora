@@ -13,7 +13,7 @@ from app.config import Settings
 from app.db.models import Base, chunks as chunks_table, sources as sources_table
 from app.eligibility.service import evaluate
 from app.integrations.live import LiveServices
-from app.rag.extractor import ExtractionCache
+from app.rag.extractor import CacheKey, ExtractionCache
 from app.rag.service import CorpusNotReadyError, MAX_OPPORTUNITIES_PER_RUN, discover_with_dependencies
 from app.schemas.models import BusinessProfile, DiscoveryPlan, Evidence, Opportunity, Rule
 
@@ -313,7 +313,9 @@ def test_cached_opportunity_revalidated_against_expired_deadline():
     settings = Settings(llm_model="gemini-2.5-flash", llm_api_key=SecretStr("k"))
     cache = ExtractionCache()
 
+    import hashlib
     from app.rag.extractor import EXTRACTOR_PROMPT_VERSION, CacheKey
+    from app.rag.pdf_parser import PARSER_VERSION
 
     stale_opp = Opportunity(
         opportunity_id="opp_ln_003",
@@ -336,12 +338,17 @@ def test_cached_opportunity_revalidated_against_expired_deadline():
             )
         ],
     )
+    chunks_digest = hashlib.sha256(
+        b"ln_003_c0000_1:Bakery SME loan requires Business Registration and 2 years operating."
+    ).hexdigest()
     cache.put(
         CacheKey(
             opportunity_id="opp_ln_003",
             source_hashes=(("ln_003", "a" * 64),),
             llm_model="gemini-2.5-flash",
             prompt_version=EXTRACTOR_PROMPT_VERSION,
+            parser_version=PARSER_VERSION,
+            chunks_digest=chunks_digest,
         ),
         stale_opp,
     )
@@ -359,3 +366,44 @@ def test_cached_opportunity_revalidated_against_expired_deadline():
         )
     assert len(out) == 1
     assert out[0].state == "closed"
+
+
+def test_cache_invalidates_when_parser_version_or_chunk_digest_changes():
+    k1 = CacheKey(
+        opportunity_id="opp_ln_006",
+        source_hashes=(("ln_006", "f" * 64),),
+        llm_model="gemini-2.5-flash",
+        parser_version="v1.1",
+        chunks_digest="old_digest",
+    )
+    k2 = CacheKey(
+        opportunity_id="opp_ln_006",
+        source_hashes=(("ln_006", "f" * 64),),
+        llm_model="gemini-2.5-flash",
+        parser_version="v1.2",
+        chunks_digest="new_digest",
+    )
+    cache = ExtractionCache()
+    now = datetime(2026, 12, 26, tzinfo=timezone.utc)
+    dummy = Opportunity(
+        opportunity_id="opp_ln_006",
+        type="loan",
+        title="BOC Green",
+        provider="Bank of Ceylon",
+        state="unknown",
+        is_demo=False,
+        rules=[],
+        evidence=[
+            Evidence(
+                evidence_id="ev1",
+                source_id="ln_006",
+                source_url="https://www.boc.lk/green-loans",
+                page=None,
+                quote="Valid Sri Lankan business.",
+                retrieved_at=now,
+            )
+        ],
+    )
+    cache.put(k1, dummy)
+    assert cache.get(k1) is dummy
+    assert cache.get(k2) is None

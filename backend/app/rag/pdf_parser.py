@@ -14,8 +14,29 @@ from html.parser import HTMLParser
 from io import BytesIO
 from typing import Literal
 
-PARSER_VERSION = "v1.0"
+PARSER_VERSION = "v1.2"
 MIN_TEXT_CHARS_PER_PAGE = 30
+_NOISE_CLASS_RE = re.compile(
+    r"(?:^|[-_\s])(navbar|nav-menu|mega-menu|main-menu|sidebar|site-footer|site-header|breadcrumb|cookie|accessibility|a11y|skip-link|toolbar)(?:$|[-_\s])",
+    re.IGNORECASE,
+)
+_RELATED_CLASS_RE = re.compile(
+    r"(?:^|[-_\s])(related-accounts|related-products|related-items|product-carousel)(?:$|[-_\s])",
+    re.IGNORECASE,
+)
+_WIDGET_NOISE_PHRASES = frozenset({
+    "bigger text",
+    "bigger cursor",
+    "readable font",
+    "invert colors",
+    "brightness",
+    "contrast",
+    "grayscale",
+    "dark / light",
+    "highlight links",
+    "read page",
+    "calculators",
+})
 
 
 class DocumentParseError(RuntimeError):
@@ -155,7 +176,7 @@ def _parse_pdf_pymupdf(source_id: str, data: bytes) -> ParsedDocument:
             normalized = normalize_text(combined_raw)
             alnum_count = sum(ch.isalnum() for ch in normalized)
             has_images = bool(page.get_images(full=False))
-            is_scanned = alnum_count < MIN_TEXT_CHARS_PER_PAGE
+            is_scanned = has_images and alnum_count < MIN_TEXT_CHARS_PER_PAGE
             page_warnings: list[str] = []
             if is_scanned:
                 msg = (
@@ -217,10 +238,14 @@ def _parse_pdf_pypdf(source_id: str, data: bytes) -> ParsedDocument:
             last_section = section
 
         alnum_count = sum(ch.isalnum() for ch in normalized)
-        is_scanned = alnum_count < MIN_TEXT_CHARS_PER_PAGE
+        try:
+            has_images = bool(page.images)
+        except Exception:
+            has_images = False
+        is_scanned = has_images and alnum_count < MIN_TEXT_CHARS_PER_PAGE
         page_warnings: list[str] = []
         if is_scanned:
-            msg = f"Page {page_num} of {source_id} appears scanned or textless (alnum={alnum_count}); OCR required."
+            msg = f"Page {page_num} of {source_id} appears scanned or textless (alnum={alnum_count}, has_images=True); OCR required."
             page_warnings.append(msg)
             doc_warnings.append(msg)
 
@@ -354,20 +379,33 @@ def parse_html_bytes(source_id: str, data: bytes, encoding: str = "utf-8") -> Pa
     for tag in soup.find_all(["script", "style", "nav", "header", "footer", "aside", "noscript"]):
         tag.decompose()
 
-    # Also strip common mega-menu / navigation / cookie / calculator wrappers
-    noise_tokens = ("menu", "navbar", "nav-", "sidebar", "footer", "header", "breadcrumb", "cookie")
+    # Strip navigation / accessibility widgets without removing parent main-content containers
     for elem in list(soup.find_all(True)):
         if getattr(elem, "attrs", None) is None:
             continue
-        classes = " ".join(elem.get("class") or []).lower()
-        elem_id = (elem.get("id") or "").lower()
+        classes = " ".join(elem.get("class") or [])
+        elem_id = elem.get("id") or ""
         role = (elem.get("role") or "").lower()
-        if role in ("navigation", "banner", "contentinfo") or any(
-            tok in classes or tok in elem_id for tok in noise_tokens
-        ):
+        if "main-content" in classes.lower() or "editor-content" in classes.lower():
+            continue
+        if _RELATED_CLASS_RE.search(classes) or _RELATED_CLASS_RE.search(elem_id):
+            elem.decompose()
+            continue
+        if role in ("navigation", "banner", "contentinfo") or _NOISE_CLASS_RE.search(classes) or _NOISE_CLASS_RE.search(elem_id):
+            # Never drop a container that wraps substantial <p> body content
+            if len(elem.find_all("p")) >= 3 and len(elem.get_text(strip=True)) > 400:
+                continue
             elem.decompose()
 
-    root = soup.find("main") or soup.find("article") or soup.body or soup
+    root = (
+        soup.find("main")
+        or soup.find("article")
+        or soup.find(class_=re.compile(r"\beditor-content\b", re.I))
+        or soup.find(class_=re.compile(r"\baccount-detail\b", re.I))
+        or soup.find(class_=re.compile(r"\bmain-content\b", re.I))
+        or soup.body
+        or soup
+    )
     sections: list[ParsedPage] = []
     current_section: str | None = title
     current_lines: list[str] = []
@@ -417,6 +455,19 @@ def parse_html_bytes(source_id: str, data: bytes, encoding: str = "utf-8") -> Pa
         if not fallback_txt:
             raise DocumentParseError(f"No readable content extracted from HTML ({source_id})")
         sections.append(ParsedPage(page=None, section=title, text=fallback_txt, raw_text=fallback_txt))
+
+    # Detect noise-only HTML (e.g., only navigation links or accessibility widget labels)
+    non_widget_lines: list[str] = []
+    for sec in sections:
+        for line in sec.text.splitlines():
+            low = line.strip().lower()
+            if low and low not in _WIDGET_NOISE_PHRASES:
+                non_widget_lines.append(line.strip())
+    substantive_chars = sum(sum(ch.isalnum() for ch in line) for line in non_widget_lines)
+    if substantive_chars < 60:
+        raise DocumentParseError(
+            f"HTML extraction for {source_id} yielded only navigation/accessibility noise (substantive_chars={substantive_chars})"
+        )
 
     return ParsedDocument(
         source_id=source_id,
