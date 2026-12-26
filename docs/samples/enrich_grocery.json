@@ -1,0 +1,184 @@
+{
+  "readiness": [
+    {
+      "step_id": "reg_01",
+      "action": "If trading as a sole proprietorship or a partnership of 2-20, register the business name. New certificates are issued by the Divisional Secretariat where the business is located. Documents include a request letter, Grama Niladhari report certified by the Divisional Secretary, trade licence or council payment receipt, NIC copies, land ownership details and a photo of the site and nameplate. A residence certificate is also needed if you live in another division, plus any approvals your business type requires.",
+      "state": "needs_review",
+      "source_url": "https://www.tourism.cp.gov.lk/en/tourism-business-registration",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "lic_01",
+      "action": "Ask the local council for a trade licence (or a payment receipt where no licence is granted). The province asks for one of these when you register the business name.",
+      "state": "needs_review",
+      "source_url": "https://www.tourism.cp.gov.lk/en/tourism-business-registration",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "cmp_01",
+      "action": "Only if you want a private company: get name approval, then file Form 1, Form 18, Form 19 and two copies of the Articles of Association with the Registrar of Companies.",
+      "state": "needs_review",
+      "source_url": "https://srilankatradeportal.gov.lk/index.php?r=searchProcedure%2Fview1&id=40",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "tax_01",
+      "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC. Partnerships and companies need different documents; see the IRD guide.",
+      "state": "confirmed",
+      "source_url": "https://www.ird.gov.lk/en/Downloads/SiteAssets/TPR_Guidelines_2026_E.pdf",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "food_03",
+      "action": "If your shop serves ready-to-eat food as a supermarket, or is a food store, check whether the premises must be registered with the Food Authority.",
+      "state": "needs_review",
+      "source_url": "https://faolex.fao.org/docs/pdf/srl195987.pdf",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    }
+  ],
+  "competitors": [
+    {
+      "name": "Municipal Public Shopping Complex",
+      "category": "grocery",
+      "lat": 7.2914754,
+      "lon": 80.6329521,
+      "source_url": "https://www.openstreetmap.org/way/573048552",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Chathura food Corner",
+      "category": "grocery",
+      "lat": 7.2896081,
+      "lon": 80.6321522,
+      "source_url": "https://www.openstreetmap.org/node/5569029706",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Reebok",
+      "category": "grocery",
+      "lat": 7.2923751,
+      "lon": 80.6369639,
+      "source_url": "https://www.openstreetmap.org/node/1837320480",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Keels Supermarket",
+      "category": "grocery",
+      "lat": 7.2921641,
+      "lon": 80.6373687,
+      "source_url": "https://www.openstreetmap.org/way/402299321",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Unnamed",
+      "category": "grocery",
+      "lat": 7.289499,
+      "lon": 80.6375747,
+      "source_url": "https://www.openstreetmap.org/node/5562042921",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Cargills Food City",
+      "category": "grocery",
+      "lat": 7.2928331,
+      "lon": 80.6370549,
+      "source_url": "https://www.openstreetmap.org/way/1077647695",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Unnamed",
+      "category": "grocery",
+      "lat": 7.2944824,
+      "lon": 80.6300029,
+      "source_url": "https://www.openstreetmap.org/node/5566687723",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Sri SKS",
+      "category": "grocery",
+      "lat": 7.2954752,
+      "lon": 80.6299443,
+      "source_url": "https://www.openstreetmap.org/way/1477375960",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Kanaraa Motors",
+      "category": "grocery",
+      "lat": 7.2949366,
+      "lon": 80.6382064,
+      "source_url": "https://www.openstreetmap.org/way/553807202",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Unnamed",
+      "category": "grocery",
+      "lat": 7.2954507,
+      "lon": 80.6296523,
+      "source_url": "https://www.openstreetmap.org/node/5562042721",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "New Pris",
+      "category": "grocery",
+      "lat": 7.2961986,
+      "lon": 80.6375857,
+      "source_url": "https://www.openstreetmap.org/node/13551262043",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "The Nihals",
+      "category": "grocery",
+      "lat": 7.2876064,
+      "lon": 80.623298,
+      "source_url": "https://www.openstreetmap.org/node/3235664488",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Unnamed",
+      "category": "grocery",
+      "lat": 7.2898636,
+      "lon": 80.6215308,
+      "source_url": "https://www.openstreetmap.org/node/5561316932",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Chule's Kade",
+      "category": "grocery",
+      "lat": 7.2781123,
+      "lon": 80.6360919,
+      "source_url": "https://www.openstreetmap.org/node/3632318229",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Co-operative Shop",
+      "category": "grocery",
+      "lat": 7.2764836,
+      "lon": 80.6345952,
+      "source_url": "https://www.openstreetmap.org/node/3631061314",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Kalutara Stores",
+      "category": "grocery",
+      "lat": 7.2864925,
+      "lon": 80.6193587,
+      "source_url": "https://www.openstreetmap.org/node/3244416447",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    },
+    {
+      "name": "Arpico Super Centre",
+      "category": "grocery",
+      "lat": 7.280712,
+      "lon": 80.6205206,
+      "source_url": "https://www.openstreetmap.org/way/540209655",
+      "retrieved_at": "2026-12-24T00:00:00+05:30"
+    }
+  ],
+  "warnings": [
+    "Some readiness steps are unverified; check with the issuing authority.",
+    "Coverage is incomplete; OpenStreetMap data may be missing or outdated.",
+    "Map data (c) OpenStreetMap contributors (ODbL): https://www.openstreetmap.org/copyright",
+    "Live lookup failed; showing cached OpenStreetMap data saved 2026-12-24 (map data dated 2026-12-23).",
+    "Indicative only: 17 observed OpenStreetMap grocery records within 2000 m of the Kandy centre. Counts cover observed OpenStreetMap records only, not total market size."
+  ]
+}

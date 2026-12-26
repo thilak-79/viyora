@@ -1,0 +1,18 @@
+name,category,lat,lon,osm_id,retrieved_at,source_url,data_date,matched_tag
+New Pris,grocery,7.2961986,80.6375857,node/13551262043,2026-12-24,https://www.openstreetmap.org/node/13551262043,2026-12-23,shop=convenience
+Reebok,grocery,7.2923751,80.6369639,node/1837320480,2026-12-24,https://www.openstreetmap.org/node/1837320480,2026-12-23,shop=convenience
+The Nihals,grocery,7.2876064,80.623298,node/3235664488,2026-12-24,https://www.openstreetmap.org/node/3235664488,2026-12-23,shop=supermarket
+Kalutara Stores,grocery,7.2864925,80.6193587,node/3244416447,2026-12-24,https://www.openstreetmap.org/node/3244416447,2026-12-23,shop=supermarket
+Co-operative Shop,grocery,7.2764836,80.6345952,node/3631061314,2026-12-24,https://www.openstreetmap.org/node/3631061314,2026-12-23,shop=convenience
+Chule's Kade,grocery,7.2781123,80.6360919,node/3632318229,2026-12-24,https://www.openstreetmap.org/node/3632318229,2026-12-23,shop=convenience
+,grocery,7.2898636,80.6215308,node/5561316932,2026-12-24,https://www.openstreetmap.org/node/5561316932,2026-12-23,shop=supermarket
+,grocery,7.2954507,80.6296523,node/5562042721,2026-12-24,https://www.openstreetmap.org/node/5562042721,2026-12-23,shop=convenience
+,grocery,7.289499,80.6375747,node/5562042921,2026-12-24,https://www.openstreetmap.org/node/5562042921,2026-12-23,shop=convenience
+,grocery,7.2944824,80.6300029,node/5566687723,2026-12-24,https://www.openstreetmap.org/node/5566687723,2026-12-23,shop=convenience
+Chathura food Corner,grocery,7.2896081,80.6321522,node/5569029706,2026-12-24,https://www.openstreetmap.org/node/5569029706,2026-12-23,shop=convenience
+Cargills Food City,grocery,7.2928331,80.6370549,way/1077647695,2026-12-24,https://www.openstreetmap.org/way/1077647695,2026-12-23,shop=supermarket
+Sri SKS,grocery,7.2954752,80.6299443,way/1477375960,2026-12-24,https://www.openstreetmap.org/way/1477375960,2026-12-23,shop=convenience
+Keels Supermarket,grocery,7.2921641,80.6373687,way/402299321,2026-12-24,https://www.openstreetmap.org/way/402299321,2026-12-23,shop=supermarket
+Arpico Super Centre,grocery,7.280712,80.6205206,way/540209655,2026-12-24,https://www.openstreetmap.org/way/540209655,2026-12-23,shop=supermarket
+Kanaraa Motors,grocery,7.2949366,80.6382064,way/553807202,2026-12-24,https://www.openstreetmap.org/way/553807202,2026-12-23,shop=convenience
+Municipal Public Shopping Complex,grocery,7.2914754,80.6329521,way/573048552,2026-12-24,https://www.openstreetmap.org/way/573048552,2026-12-23,shop=supermarket

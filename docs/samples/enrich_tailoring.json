@@ -1,0 +1,41 @@
+{
+  "readiness": [
+    {
+      "step_id": "reg_01",
+      "action": "If trading as a sole proprietorship or a partnership of 2-20, register the business name. New certificates are issued by the Divisional Secretariat where the business is located. Documents include a request letter, Grama Niladhari report certified by the Divisional Secretary, trade licence or council payment receipt, NIC copies, land ownership details and a photo of the site and nameplate. A residence certificate is also needed if you live in another division, plus any approvals your business type requires.",
+      "state": "needs_review",
+      "source_url": "https://www.tourism.cp.gov.lk/en/tourism-business-registration",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "lic_01",
+      "action": "Ask the local council for a trade licence (or a payment receipt where no licence is granted). The province asks for one of these when you register the business name.",
+      "state": "needs_review",
+      "source_url": "https://www.tourism.cp.gov.lk/en/tourism-business-registration",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "cmp_01",
+      "action": "Only if you want a private company: get name approval, then file Form 1, Form 18, Form 19 and two copies of the Articles of Association with the Registrar of Companies.",
+      "state": "needs_review",
+      "source_url": "https://srilankatradeportal.gov.lk/index.php?r=searchProcedure%2Fview1&id=40",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "tax_01",
+      "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC. Partnerships and companies need different documents; see the IRD guide.",
+      "state": "confirmed",
+      "source_url": "https://www.ird.gov.lk/en/Downloads/SiteAssets/TPR_Guidelines_2026_E.pdf",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    }
+  ],
+  "competitors": [],
+  "warnings": [
+    "Some readiness steps are unverified; check with the issuing authority.",
+    "Coverage is incomplete; OpenStreetMap data may be missing or outdated.",
+    "Map data (c) OpenStreetMap contributors (ODbL): https://www.openstreetmap.org/copyright",
+    "No matching records observed. This does not mean there are no competitors.",
+    "Live lookup failed; showing cached OpenStreetMap data saved 2026-12-24 (map data dated 2026-12-23).",
+    "Indicative only: 0 observed OpenStreetMap tailoring records within 2000 m of the Kandy centre. Counts cover observed OpenStreetMap records only, not total market size."
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "readiness": [
+    {
+      "step_id": "cmp_01",
+      "action": "Only if you want a private company: get name approval, then file Form 1, Form 18, Form 19 and two copies of the Articles of Association with the Registrar of Companies.",
+      "state": "needs_review",
+      "source_url": "https://srilankatradeportal.gov.lk/index.php?r=searchProcedure%2Fview1&id=40",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "tax_01",
+      "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC. Partnerships and companies need different documents; see the IRD guide.",
+      "state": "confirmed",
+      "source_url": "https://www.ird.gov.lk/en/Downloads/SiteAssets/TPR_Guidelines_2026_E.pdf",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "food_01",
+      "action": "Apply to register the bakery premises with the Food Authority, with certified documents, food handlers' medical report and processing fee. The certificate is valid for two years; apply to renew three months before it expires. Premises with a valid ISO 22000 (or higher) food safety certification are exempt.",
+      "state": "needs_review",
+      "source_url": "https://faolex.fao.org/docs/pdf/srl195987.pdf",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "food_02",
+      "action": "Before employing food handlers, have each certified fit by a Medical Officer registered with the Sri Lanka Medical Council. Handlers must wear protective clothing including head covering, gloves, masks and footwear. Medical examinations are repeated as the area Medical Officer of Health decides.",
+      "state": "needs_review",
+      "source_url": "https://www.eohfs.health.gov.lk/food/images/pdf/regulations/food_hygiene_regulations_2011_en.pdf",
+      "retrieved_at": "2026-12-22T00:00:00+05:30"
+    },
+    {
+      "step_id": "env_01",
+      "action": "Check the Environmental Protection Licence for your daily flour input: under 250 kg is Part D (local authority); 250 to under 1000 kg is Part C and 1000 kg or more is Part B (Central Environmental Authority).",
+      "state": "needs_review",
+      "source_url": "https://www.cea.lk/web/images/pdf/2022/Act/2264-18_E.pdf",
+      "retrieved_at": null
+    }
+  ],
+  "competitors": [],
+  "warnings": [
+    "Some readiness steps are unverified; check with the issuing authority.",
+    "Competitor lookup unavailable for this sector or district (pilot scope)."
+  ]
+}
