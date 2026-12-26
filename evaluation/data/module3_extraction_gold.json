@@ -31,7 +31,7 @@
       "source_id": "ln_004",
       "rules": [
         {"field": "applicant_age", "operator": "review_required", "expected": "Age 20 to 45 years", "mandatory": true, "page_or_section": "Page 1 - Eligibility", "reviewer_status": "pending_review"},
-        {"field": "documents", "operator": "document_present", "expected": "business_plan", "mandatory": true, "page_or_section": "Page 2 - Required Documents", "reviewer_status": "pending_review"}
+        {"field": "documents", "operator": "document_present", "expected": "business_plan", "mandatory": true, "page_or_section": "Page 2 - Required Documents", "reviewer_status": "flagged_for_removal_by_member3", "review_note": "Verified on 2026-12-26: KFD ln_004 does not state a business_plan requirement; flagged for Member 5 removal."}
       ]
     },
     "opp_ln_peoples_green_power": {
@@ -68,8 +68,8 @@
     "opp_tn_sltda_tourism_awards_2027": {
       "source_id": "tn_003,tn_006",
       "rules": [
-        {"field": "registered", "operator": "eq", "expected": true, "mandatory": true, "page_or_section": "IFB / RFP", "reviewer_status": "pending_review"},
-        {"field": "documents", "operator": "document_present", "expected": "supplier_registration", "mandatory": true, "page_or_section": "RFP", "reviewer_status": "pending_review"}
+        {"field": "registered", "operator": "eq", "expected": true, "mandatory": true, "page_or_section": "IFB / RFP", "reviewer_status": "flagged_for_removal_by_member3", "review_note": "Verified on 2026-12-26: tn_003/tn_006 target Individual Service Providers; registered=true is unsupported."},
+        {"field": "documents", "operator": "document_present", "expected": "supplier_registration", "mandatory": true, "page_or_section": "RFP", "reviewer_status": "flagged_for_removal_by_member3", "review_note": "Verified on 2026-12-26: tn_003/tn_006 require CV/forms/certs, not supplier_registration."}
       ]
     }
   }

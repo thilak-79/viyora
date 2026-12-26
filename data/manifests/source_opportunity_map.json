@@ -77,33 +77,34 @@
       "opportunity_id": "opp_tn_sltda_tourism_awards_2027",
       "type": "tender",
       "source_ids": ["tn_003", "tn_006"],
-      "completeness": "partial_annex_ocr_required",
-      "ocr_required": true,
-      "notes": "Grouped IFB (tn_003) and Bidding Document (tn_006) for Contract SLTDA/R&IR/S/NS/Tourism Awards Consultant/2026/46; 9 annex pages in tn_006 are scanned."
+      "completeness": "complete_text",
+      "ocr_required": false,
+      "notes": "Grouped IFB (tn_003) and Bidding Document (tn_006) for Contract SLTDA/R&IR/S/NS/Tourism Awards Consultant/2026/46; tn_006 has 17 content pages, 2 text-only dividers (p.9, 20), and 7 blank verso pages (0 scanned images)."
     },
     {
       "opportunity_id": "opp_tn_sltda_tourist_surveys",
       "type": "tender",
       "source_ids": ["tn_004"],
-      "completeness": "complete_text",
+      "completeness": "ifb_only_paid_bidding_doc",
       "ocr_required": false,
-      "notes": "SLTDA Inbound/Outbound Tourist Surveys IFB."
+      "notes": "SLTDA Inbound/Outbound Tourist Surveys IFB (Contract SLTDA/R&IR/S/NCB/ IO -Surveys/2026/49). Full bidding document requires LKR 3,500 fee; additional eligibility criteria may exist."
     },
     {
       "opportunity_id": "opp_tn_sltda_nhr_janitorial",
       "type": "tender",
-      "source_ids": ["tn_007"],
+      "source_ids": ["tn_007", "tn_010"],
       "completeness": "complete_text",
       "ocr_required": false,
-      "notes": "SLTDA NHR Janitorial Services IFB."
+      "notes": "SLTDA NHR Janitorial Services (Contract SLTDA/RMD/S/NS/Janitorial _Resorts/2026/69). Both tn_007 (IFB) and tn_010 (47-page Bidding Document) verified closed (2026-09-15T14:00:00+05:30); overlapping requirements deduplicated."
     },
     {
       "opportunity_id": "opp_tn_sltda_yala_access_road",
       "type": "tender",
       "source_ids": ["tn_008"],
-      "completeness": "partial_annex_ocr_required",
-      "ocr_required": true,
-      "notes": "SLTDA Yala Access Road NCB Bidding Document; 14 drawing/annex pages are scanned."
+      "completeness": "complete_eligibility_text_plus_drawings",
+      "ocr_required": false,
+      "image_pages": [66, 67],
+      "notes": "SLTDA Yala Access Road NCB Bidding Document verified closed (2025-12-23T14:00:00+05:30). Pages 66-67 visually inspected: satellite map & CAD drawings (OCR not needed for eligibility)."
     }
   ],
   "excluded_sources": [
@@ -116,6 +117,11 @@
       "source_id": "tn_005",
       "reason": "INDEX_ONLY",
       "notes": "Bank of Ceylon tender notices portal index page; not a standalone tender."
+    },
+    {
+      "source_id": "tn_009",
+      "reason": "OCR_REQUIRED",
+      "notes": "April 2026 Ministry of Health PDF693-compressed.pdf (77/77 scanned pages, 10641435 bytes); potentially related to tn_002; excluded until OCR confirms reference and deadline."
     }
   ]
 }
