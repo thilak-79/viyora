@@ -26,7 +26,17 @@ SUPPORTED_OPERATORS = frozenset({
     "review_required",
 })
 
-SOFT_MANDATORY_MARKERS = ("optional", "if applicable", "preferable", "desirable", "may submit")
+SOFT_MANDATORY_MARKERS = (
+    "optional",
+    "if applicable",
+    "preferable",
+    "desirable",
+    "may submit",
+    "alternatively",
+    "exempt",
+    "subject to",
+    "unless",
+)
 
 
 class CitationValidationError(ValueError):
@@ -183,6 +193,7 @@ def validate_opportunity_extraction(
     # Validate rules and semantic substantiation checks
     needs_review: list[str] = []
     warnings: list[str] = []
+    hardened_rules: list[Rule] = []
     for rule in opportunity.rules:
         if not rule.evidence_ids:
             raise CitationValidationError(f"Rule {rule.rule_id} has no evidence_ids")
@@ -191,21 +202,32 @@ def validate_opportunity_extraction(
                 raise CitationValidationError(f"Rule {rule.rule_id} references missing evidence_id {eid}")
         validate_rule_semantics(rule)
 
-        # Check mandatory flag vs soft wording in cited quote
-        if rule.mandatory:
+        # Downgrade conditional/optional mandatory rules to review_required so
+        # Member 4 does not falsely mark an applicant ineligible.
+        if rule.mandatory and rule.operator != "review_required":
             combined_quotes = " ".join(ev_by_id[eid].quote.lower() for eid in rule.evidence_ids)
             if any(marker in combined_quotes for marker in SOFT_MANDATORY_MARKERS):
-                needs_review.append(
-                    f"Rule {rule.rule_id} marked mandatory=True but cited quote contains conditional/optional wording."
+                msg = (
+                    f"Rule {rule.rule_id} marked mandatory=True but cited quote contains "
+                    "conditional/optional wording; converted to review_required."
                 )
+                needs_review.append(msg)
+                warnings.append(msg)
+                rule = rule.model_copy(
+                    update={
+                        "operator": "review_required",
+                        "expected": f"Conditional/optional requirement ({rule.field}={rule.expected!r}); manual review required.",
+                    }
+                )
+        hardened_rules.append(rule)
 
     # Validate deadline_at timezone and availability state
-    validated_opp = opportunity
-    if opportunity.deadline_at is not None:
-        if opportunity.deadline_at.tzinfo is None:
+    validated_opp = opportunity.model_copy(update={"rules": hardened_rules})
+    if validated_opp.deadline_at is not None:
+        if validated_opp.deadline_at.tzinfo is None:
             raise CitationValidationError("deadline_at must be timezone-aware")
-        if opportunity.deadline_at <= current_time and opportunity.state != "closed":
-            validated_opp = opportunity.model_copy(update={"state": "closed"})
+        if validated_opp.deadline_at <= current_time and validated_opp.state != "closed":
+            validated_opp = validated_opp.model_copy(update={"state": "closed"})
             warnings.append("Opportunity deadline has passed; state normalized to 'closed'.")
 
     if validated_opp.state == "unknown":

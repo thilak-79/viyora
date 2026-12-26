@@ -196,6 +196,7 @@ def discover_with_dependencies(
             prompt_version=EXTRACTOR_PROMPT_VERSION,
         )
         cached = active_cache.get(cache_key)
+        group_chunk_map = {c.chunk_id: c for c in group_chunks}
         if cached is None:
             raw_opp = extract_fn(
                 opportunity_id=opp_id,
@@ -204,7 +205,6 @@ def discover_with_dependencies(
                 trusted_sources=trusted_sources,
                 settings=settings,
             )
-            group_chunk_map = {c.chunk_id: c for c in group_chunks}
             report = validate_opportunity_extraction(
                 raw_opp,
                 trusted_sources=trusted_sources,
@@ -215,7 +215,15 @@ def discover_with_dependencies(
             validated = report.opportunity
             active_cache.put(cache_key, validated)
         else:
-            validated = cached
+            # Always revalidate cached opportunities against current source metadata & deadline
+            report = validate_opportunity_extraction(
+                cached,
+                trusted_sources=trusted_sources,
+                trusted_chunks=group_chunk_map,
+                allowed_source_ids=set(group_source_ids),
+                now=datetime.now(timezone.utc),
+            )
+            validated = report.opportunity
 
         seen_opp_ids.add(opp_id)
         opportunities.append(validated)

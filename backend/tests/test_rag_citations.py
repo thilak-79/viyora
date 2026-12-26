@@ -176,8 +176,24 @@ def test_html_page_must_be_none_and_soft_mandatory_flagged():
         validate_opportunity_extraction(opp_html_with_page, trusted_sources=sources, trusted_chunks=chunks, now=now)
 
     opp_html_with_page.evidence[0] = opp_html_with_page.evidence[0].model_copy(update={"page": None})
-    report = validate_opportunity_extraction(opp_html_with_page, trusted_sources=sources, trusted_chunks=chunks, now=now)
-    assert any("conditional/optional wording" in item for item in report.needs_human_review)
+    # Also verify an unconditional mandatory rule with conditional wording is safely downgraded
+    opp_conditional = opp_html_with_page.model_copy(
+        update={
+            "rules": [
+                Rule(
+                    rule_id="r1",
+                    field="registered",
+                    operator="eq",
+                    expected=True,
+                    mandatory=True,
+                    evidence_ids=["ev1"],
+                )
+            ]
+        }
+    )
+    report = validate_opportunity_extraction(opp_conditional, trusted_sources=sources, trusted_chunks=chunks, now=now)
+    assert report.opportunity.rules[0].operator == "review_required"
+    assert any("converted to review_required" in item for item in report.needs_human_review)
 
 
 def test_rule_semantics_validation():

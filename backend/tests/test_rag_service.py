@@ -304,3 +304,58 @@ def test_live_services_adapter_compatibility():
         out = LiveServices().discover(_profile(), DiscoveryPlan(loan_query="loan", tender_query="tender"))
         assert out == []
     assert MAX_OPPORTUNITIES_PER_RUN == 50
+
+
+def test_cached_opportunity_revalidated_against_expired_deadline():
+    Session = _setup_db(verified=True, include_multi_doc_tender=False)
+    now = datetime(2026, 12, 26, tzinfo=timezone.utc)
+    past_deadline = datetime(2026, 12, 20, tzinfo=timezone.utc)
+    settings = Settings(llm_model="gemini-2.5-flash", llm_api_key=SecretStr("k"))
+    cache = ExtractionCache()
+
+    from app.rag.extractor import EXTRACTOR_PROMPT_VERSION, CacheKey
+
+    stale_opp = Opportunity(
+        opportunity_id="opp_ln_003",
+        type="loan",
+        title="Business Power SME",
+        provider="People's Bank",
+        state="active",
+        deadline_at=past_deadline,
+        is_demo=False,
+        rules=[],
+        evidence=[
+            Evidence(
+                evidence_id="ev1",
+                source_id="ln_003",
+                source_url="https://www.peoplesbank.lk/wp-content/uploads/2025/02/Business-Power-English.pdf",
+                page=1,
+                quote="Bakery SME loan requires Business Registration and 2 years operating.",
+                retrieved_at=now,
+                section="Eligibility",
+            )
+        ],
+    )
+    cache.put(
+        CacheKey(
+            opportunity_id="opp_ln_003",
+            source_hashes=(("ln_003", "a" * 64),),
+            llm_model="gemini-2.5-flash",
+            prompt_version=EXTRACTOR_PROMPT_VERSION,
+        ),
+        stale_opp,
+    )
+
+    with Session() as db:
+        out = discover_with_dependencies(
+            _profile(),
+            DiscoveryPlan(loan_query="bakery SME loan", tender_query="none"),
+            db=db,
+            settings=settings,
+            embed_query_fn=lambda q: [1.0, 0.0],
+            cache=cache,
+            source_map={"ln_003": ("opp_ln_003", "loan")},
+            in_memory_embeddings={"ln_003_c0000_1": [1.0, 0.0]},
+        )
+    assert len(out) == 1
+    assert out[0].state == "closed"
