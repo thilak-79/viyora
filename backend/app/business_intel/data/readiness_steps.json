@@ -61,8 +61,8 @@
   "retrieved_at": "2026-12-22",
   "source_id": "rs_001",
   "locator": "Obtaining a TIN, supporting documents (PDF page 2)",
-  "verified": false,
-  "review_note": "AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+  "verified": true,
+  "review_note": "Module owner read rs_001 page 2 and approved on 2026-12-25."
  },
  {
   "step_id": "food_01",
@@ -95,6 +95,22 @@
   "locator": "Regulations 11 and 12(1) (PDF page 5)",
   "verified": false,
   "review_note": "Check for later amendments. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+ },
+ {
+  "step_id": "food_03",
+  "action": "If your shop serves ready-to-eat food as a supermarket, or is a food store, check whether the premises must be registered with the Food Authority.",
+  "applies_if": {
+   "sector": [
+    "grocery"
+   ]
+  },
+  "institution": "Food Authority (ask the area Medical Officer of Health)",
+  "source_url": "https://faolex.fao.org/docs/pdf/srl195987.pdf",
+  "retrieved_at": "2026-12-22",
+  "source_id": "rs_002",
+  "locator": "Regulation 2; Schedule II H, I",
+  "verified": false,
+  "review_note": "Added 2026-12-25 from saved copy; human check pending. Exemption in regulation 22 applies."
  },
  {
   "step_id": "env_01",

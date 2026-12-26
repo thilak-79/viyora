@@ -4,7 +4,8 @@ Set "verified": true only after you read the source yourself.
 
 | Step | Pre-check | Your action |
 |---|---|---|
-| tax_01 | matches; partnership/company sentence added | read rs_001.pdf page 2, then verify |
+| tax_01 | verified by module owner 2026-12-25 | none |
+| food_03 (new, grocery) | from rs_002 Schedule II H, I | read, then verify |
 | reg_01 | matches rs_007 | read, then verify |
 | food_01 | matches regulations 2, 10, 18, 22 of rs_002 | read; later amendments not checked |
 | food_02 | matches regulations 11, 12(1) of rs_003; repeat-exam sentence added | read; later amendments not checked |
@@ -21,5 +22,5 @@ Set "verified": true only after you read the source yourself.
 
 The grocery count of 17 includes these three. Report it as observed OSM records.
 
-## Known gap
-Food registration (food_01) shows for bakeries only. rs_002 Schedule II also lists supermarkets serving ready-to-eat food and food stores.
+## Food registration for grocers
+Added as food_03 (needs_review).

@@ -10,13 +10,13 @@
     {
       "step_id": "tax_01",
       "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC. Partnerships and companies need different documents; see the IRD guide.",
-      "state": "needs_review",
+      "state": "confirmed",
       "source_url": "https://www.ird.gov.lk/en/Downloads/SiteAssets/TPR_Guidelines_2026_E.pdf",
       "retrieved_at": "2026-12-22T00:00:00+05:30"
     },
     {
       "step_id": "food_01",
-      "action": "Apply to register the bakery premises with the Food Authority, with certified documents, food handlers' medical report and processing fee. The certificate is valid for two years; apply to renew three months before it expires.",
+      "action": "Apply to register the bakery premises with the Food Authority, with certified documents, food handlers' medical report and processing fee. The certificate is valid for two years; apply to renew three months before it expires. Premises with a valid ISO 22000 (or higher) food safety certification are exempt.",
       "state": "needs_review",
       "source_url": "https://faolex.fao.org/docs/pdf/srl195987.pdf",
       "retrieved_at": "2026-12-22T00:00:00+05:30"
