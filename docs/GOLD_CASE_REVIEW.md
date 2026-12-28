@@ -31,7 +31,7 @@ The reviewer must not be the person who built the eligibility module. The holdou
 
 ## Limits
 - Only two schemes, both loans, no tenders. Cases are boundary combinations, not real applicants.
-- The backend must hold opportunities with IDs pb_smed and pb_peoples_power before predictions can be exported.
+- The backend must hold opportunities with IDs opp_ln_peoples_smed and opp_ln_peoples_power before predictions can be exported.
 
 ## Recording decisions
 Fill `agree (y/n)` in docs/REVIEWER_VIEW.csv (if n, give `correct_status`), then run `python tools/apply_review.py "Your Name"`.
