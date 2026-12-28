@@ -37,10 +37,11 @@ def apply(view, gold, reviewer):
 
 
 def main():
-    if len(sys.argv) != 2 or not sys.argv[1].strip():
-        sys.exit('Usage: python tools/apply_review.py "Reviewer Name"')
+    if len(sys.argv) not in (2, 3) or not sys.argv[1].strip():
+        sys.exit('Usage: python tools/apply_review.py "Reviewer Name" [review.csv]')
     path = ROOT / "evaluation" / "data" / "gold_cases.csv"
-    with open(ROOT / "docs" / "REVIEWER_VIEW.csv", encoding="utf-8-sig", newline="") as f:
+    sheet = Path(sys.argv[2]) if len(sys.argv) == 3 else ROOT / "docs" / "REVIEWER_VIEW.csv"
+    with open(sheet, encoding="utf-8-sig", newline="") as f:
         view = list(csv.DictReader(f))
     with open(path, encoding="utf-8-sig", newline="") as f:
         gold = list(csv.DictReader(f))
