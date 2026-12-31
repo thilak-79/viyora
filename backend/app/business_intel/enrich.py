@@ -68,6 +68,8 @@ def _norm(value):
 
 OSM_ATTRIBUTION = f"Map data (c) OpenStreetMap contributors (ODbL): {OSM_SOURCE}"
 DUPLICATE_M = 50
+# Name or tag looks wrong for the category; still counted until checked on the ground.
+DOUBTFUL_RECORDS = {"node/1837320480", "way/553807202", "way/573048552"}
 
 
 def record_url(osm_id) -> str:
@@ -157,6 +159,9 @@ def enrich(profile: dict, radius_m: int = 2000,
                 note="Counts cover observed OpenStreetMap records only, not total market size.")
             warnings.append("Coverage is incomplete; OpenStreetMap data may be missing or outdated.")
             warnings.append(OSM_ATTRIBUTION)
+            doubtful = sum(c.source_url in {record_url(i) for i in DOUBTFUL_RECORDS} for c in competitors)
+            if doubtful:
+                warnings.append(f"{doubtful} of these records may be in the wrong category and are not yet checked.")
             if inactive or repeats:
                 warnings.append(f"Removed {repeats} duplicate and {inactive} inactive records.")
             if not competitors:
