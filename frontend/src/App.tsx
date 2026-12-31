@@ -1,9 +1,12 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { Skeleton } from '@/components/ui/skeleton'
+import { AuthProvider, useAuth } from '@/context/AuthContext'
 import { ProfileProvider } from '@/context/ProfileContext'
 import { AppLayout } from '@/layouts/AppLayout'
+import { LoginPage } from '@/pages/LoginPage'
 
 const DashboardPage = lazy(() =>
   import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })),
@@ -38,14 +41,6 @@ const ReportsPage = lazy(() =>
   import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })),
 )
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-    },
-  },
-})
-
 function PageFallback() {
   return (
     <div className="space-y-4">
@@ -55,14 +50,33 @@ function PageFallback() {
   )
 }
 
+function Workspace({ owner }: { owner?: string }) {
+  const [client] = useState(() => new QueryClient({
+    defaultOptions: { queries: { refetchOnWindowFocus: false } },
+  }))
+  return (
+    <QueryClientProvider client={client}>
+      <ProfileProvider owner={owner}>
+        <AppLayout />
+      </ProfileProvider>
+    </QueryClientProvider>
+  )
+}
+
+function AccountWorkspace() {
+  const { user } = useAuth()
+  return <Workspace key={user?.id ?? 'local'} owner={user?.id} />
+}
+
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ProfileProvider>
-        <BrowserRouter>
-          <Suspense fallback={<PageFallback />}>
-            <Routes>
-              <Route element={<AppLayout />}>
+    <AuthProvider>
+      <BrowserRouter>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route element={<AccountWorkspace />}>
                 <Route path="/" element={<DashboardPage />} />
                 <Route path="/business-profile" element={<BusinessProfilePage />} />
                 <Route path="/financing-discovery" element={<FinancingDiscoveryPage />} />
@@ -73,13 +87,13 @@ function App() {
                 <Route path="/business-readiness" element={<BusinessReadinessPage />} />
                 <Route path="/roadmap" element={<RoadmapPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
-      </ProfileProvider>
-    </QueryClientProvider>
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 
