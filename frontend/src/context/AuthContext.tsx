@@ -1,6 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import type { Session, User } from '@supabase/supabase-js'
 import { AUTH_MODE, supabase, type AuthMode } from '@/lib/supabase'
 
@@ -17,7 +16,6 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const queryClient = useQueryClient()
   const [session, setSession] = useState<Session | null>(null)
   const [isAuthLoading, setIsAuthLoading] = useState(AUTH_MODE === 'supabase')
 
@@ -26,20 +24,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    let mounted = true
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return
-      setSession(data.session ?? null)
-      setIsAuthLoading(false)
-    })
-
+    // INITIAL_SESSION and later sign-in/out events share the same session source.
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
       setIsAuthLoading(false)
     })
 
     return () => {
-      mounted = false
       listener.subscription.unsubscribe()
     }
   }, [])
@@ -57,16 +48,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const signOut = async () => {
-    if (supabase) {
-      await supabase.auth.signOut()
-    }
-    try {
-      window.localStorage.removeItem('viyora_profile_id')
-      window.localStorage.removeItem('viyora_run_id')
-    } catch {
-      // ignore storage errors
-    }
-    queryClient.clear()
+    if (!supabase) return
+    const { error } = await supabase.auth.signOut()
+    if (error) throw error
   }
 
   return (

@@ -1,3 +1,5 @@
+import type { ExcludedOpportunity, RankedOpportunity } from '@/types/api'
+
 export type OpportunityType = 'loan' | 'tender'
 export type OpportunityState = 'active' | 'closed' | 'unknown'
 export type EligibilityStatus =
@@ -28,6 +30,8 @@ export interface DiscoveryOpportunity {
   is_demo: boolean
   evidence: EvidenceItem[]
   requirements: string[]
+  ranking?: RankedOpportunity
+  ranking_exclusion?: ExcludedOpportunity['reason']
 }
 
 export const MOCK_FINANCING_OPPORTUNITIES: DiscoveryOpportunity[] = [

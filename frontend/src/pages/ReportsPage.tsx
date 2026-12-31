@@ -1,5 +1,7 @@
+import { useState } from 'react'
+import { apiClient } from '@/lib/api'
 import { Link } from 'react-router-dom'
-import { Download, ExternalLink, Printer } from 'lucide-react'
+import { Download, ExternalLink } from 'lucide-react'
 import { AssessmentStateNotice } from '@/components/AssessmentStateNotice'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -24,22 +26,75 @@ function formatLkr(val: number | null | undefined): string {
 
 export function ReportsPage() {
   const { profile, runId, dataSourceMode } = useProfile()
+  const showBackendReport: boolean = dataSourceMode === 'api'
   const assessment = useAssessmentQuery(dataSourceMode === 'api' ? runId : null)
-  const liveReport = useAssessmentReportQuery(dataSourceMode === 'api' ? runId : null)
+  const reportRunId = dataSourceMode === 'api' &&
+    assessment.data && assessment.data.run_id === runId &&
+    ['completed', 'partial', 'failed'].includes(assessment.data.state)
+    ? runId
+    : null
+  const liveReport = useAssessmentReportQuery(reportRunId)
+  const reportHtml = reportRunId && !liveReport.isError && !liveReport.isFetching
+    ? liveReport.data
+    : undefined
+  const [pdfDownloading, setPdfDownloading] = useState(false)
+  const [pdfError, setPdfError] = useState<string | null>(null)
 
-  const handlePrintPdf = () => {
-    window.print()
+  const handlePrintPdf = async () => {
+    if (!reportRunId || !reportHtml || pdfDownloading) return
+
+    setPdfDownloading(true)
+    setPdfError(null)
+
+    try {
+      const blob = await apiClient.getAssessmentReportPdf(reportRunId)
+
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+
+      a.href = url
+      a.download = `viyora-report-${reportRunId}.pdf`
+
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+
+      window.setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 60000)
+
+    } catch (error) {
+      setPdfError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to download PDF report.',
+      )
+    } finally {
+      setPdfDownloading(false)
+    }
   }
 
   const handleDownloadHtml = () => {
-    if (!liveReport.data) return
-    const blob = new Blob([liveReport.data], { type: 'text/html;charset=utf-8' })
+    if (!reportRunId || !reportHtml) return
+
+    const blob = new Blob(
+      [reportHtml],
+      { type: 'text/html;charset=utf-8' },
+    )
+
     const url = URL.createObjectURL(blob)
+
     const a = document.createElement('a')
     a.href = url
-    a.download = `viyora-report-${runId ?? 'export'}.html`
+    a.download = `viyora-report-${reportRunId}.html`
+
+    document.body.appendChild(a)
     a.click()
-    URL.revokeObjectURL(url)
+    a.remove()
+
+    window.setTimeout(() => {
+      URL.revokeObjectURL(url)
+    }, 60000)
   }
 
   if (dataSourceMode === 'api' && !runId) {
@@ -73,28 +128,58 @@ export function ReportsPage() {
             <h2 className="text-2xl font-semibold tracking-tight text-foreground">
               Assessment Report
             </h2>
+
             <Badge variant="outline" className="text-xs">
               {dataSourceMode === 'mock' ? 'Mock Preview' : 'Print-Ready'}
             </Badge>
           </div>
+
           <p className="mt-1 text-sm text-muted-foreground">
-            Comprehensive Viyora executive summary for lenders, partners, and internal review.
+            Comprehensive Viyora assessment summary for review.
+          </p>
+
+          <p className="mt-1 text-xs text-muted-foreground">
+            Exports use the saved assessment snapshot. Select Export PDF
+            to download the generated report directly.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          {liveReport.data && (
-            <Button variant="outline" onClick={handleDownloadHtml}>
-              <Download className="h-4 w-4 mr-2" />
-              Export HTML
-            </Button>
-          )}
-          <Button onClick={handlePrintPdf}>
-            <Printer className="h-4 w-4 mr-2" />
-            Print / Export PDF
+          <Button
+            variant="outline"
+            onClick={handleDownloadHtml}
+            disabled={!reportHtml}
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Export HTML
+          </Button>
+
+          <Button
+            onClick={handlePrintPdf}
+            disabled={
+              !reportRunId ||
+              !reportHtml ||
+              pdfDownloading
+            }
+          >
+            <Download className="h-4 w-4 mr-2" />
+
+            {pdfDownloading
+              ? 'Downloading...'
+              : 'Export PDF'}
           </Button>
         </div>
       </div>
+
+      {/* PDF download error */}
+      {pdfError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive print:hidden"
+        >
+          {pdfError}
+        </div>
+      )}
 
       {dataSourceMode === 'api' && (
         <div className="print:hidden">
@@ -109,7 +194,29 @@ export function ReportsPage() {
         </div>
       )}
 
-      {/* Report Document */}
+      {/* The API preview uses the same saved snapshot as both exports. */}
+      {showBackendReport ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Saved assessment report</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {reportHtml ? (
+              <iframe title="Saved assessment report" srcDoc={reportHtml}
+                sandbox="" className="h-[75vh] w-full rounded border border-border bg-white" />
+            ) : liveReport.isError && reportRunId ? (
+              <div role="alert" className="space-y-2 text-sm text-destructive">
+                <p>{liveReport.error?.message ?? 'Unable to load report.'}</p>
+                <Button variant="outline" onClick={() => liveReport.refetch()}>Retry report</Button>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {reportRunId ? 'Loading saved report...' : 'The report will be available when the assessment finishes.'}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      ) : (
       <Card className="print:border-none print:shadow-none">
         <CardHeader className="border-b border-border pb-6">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -313,6 +420,7 @@ export function ReportsPage() {
           </section>
         </CardContent>
       </Card>
+      )}
     </div>
   )
 }

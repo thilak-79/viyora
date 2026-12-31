@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api'
-import type { AssessmentRequest, ProfilePatch } from '@/types/api'
+import type { AssessmentRequest, OpportunityRankingPreference, ProfilePatch } from '@/types/api'
 import type { ProfileInput } from '@/types/profile'
 
 export function useHealthQuery() {
@@ -59,6 +59,24 @@ export function useAssessmentReportQuery(runId: string | null) {
     },
     enabled: Boolean(runId),
     retry: 1,
+  })
+}
+
+export function useOpportunityRankingQuery(
+  runId: string | null,
+  assessmentUpdatedAt: string | null,
+  preferredType: OpportunityRankingPreference | null,
+) {
+  return useQuery({
+    queryKey: ['opportunity-ranking', runId, assessmentUpdatedAt, preferredType],
+    queryFn: () => {
+      if (!runId || !assessmentUpdatedAt) throw new Error('No rankable assessment')
+      return apiClient.getOpportunityRanking(runId, preferredType)
+    },
+    enabled: Boolean(runId && assessmentUpdatedAt),
+    retry: false,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
   })
 }
 

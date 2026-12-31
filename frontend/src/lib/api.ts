@@ -1,13 +1,21 @@
 import { AUTH_MODE, supabase } from '@/lib/supabase'
 import type {
   Accepted,
+  AdvancedFinanceRequest,
+  AdvancedFinanceResponse,
   AssessmentRequest,
   AssessmentResponse,
   HealthResponse,
   Opportunity,
+  OpportunityRankingPreference,
+  OpportunityRankingResponse,
   ProfilePatch,
 } from '@/types/api'
 import type { BusinessProfile, ProfileInput } from '@/types/profile'
+import {
+  toApiDocuments,
+  toDisplayProfile,
+} from '@/types/profile'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:8000'
 const SESSION_STORAGE_KEY = 'viyora_session_id'
@@ -53,22 +61,21 @@ export class ApiError extends Error {
 }
 
 async function getAuthHeaders(): Promise<Record<string, string>> {
-  if (AUTH_MODE === 'supabase' && supabase) {
-    const { data } = await supabase.auth.getSession()
-    const token = data.session?.access_token
-    return token ? { Authorization: `Bearer ${token}` } : {}
-  }
-  return { 'X-Viyora-Session': getOrCreateSessionId() }
+  if (AUTH_MODE === 'local') return { 'X-Viyora-Session': getOrCreateSessionId() }
+  if (!supabase) throw new ApiError(503, 'Supabase is not configured.')
+  const { data, error } = await supabase.auth.getSession()
+  const token = data?.session?.access_token
+  if (error || !token) throw new ApiError(401, 'Please sign in again.')
+  return { Authorization: `Bearer ${token}` }
 }
 
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const isProtected = path !== '/api/v1/health'
-  const authHeaders = isProtected ? await getAuthHeaders() : {}
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
-      ...authHeaders,
+      ...(isProtected ? await getAuthHeaders() : {}),
       ...init?.headers,
     },
   })
@@ -76,8 +83,17 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     let detail = `Request failed with status ${res.status}`
     try {
-      const body = (await res.json()) as { detail?: string }
-      if (body?.detail) detail = body.detail
+      const body = (await res.json()) as { detail?: unknown }
+      if (typeof body?.detail === 'string') {
+        detail = body.detail
+      } else if (Array.isArray(body?.detail)) {
+        const messages = body.detail.flatMap((item: { loc?: unknown; msg?: unknown } | null) =>
+          typeof item?.msg === 'string'
+            ? [`${Array.isArray(item.loc) ? item.loc.slice(1).join('.') + ': ' : ''}${item.msg}`]
+            : [],
+        )
+        if (messages.length) detail = messages.join('; ')
+      }
     } catch {
       // ignore non-JSON error body
     }
@@ -90,20 +106,37 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
 export const apiClient = {
   getHealth: () => requestJson<HealthResponse>('/api/v1/health'),
 
-  createProfile: (body: ProfileInput) =>
-    requestJson<BusinessProfile>('/api/v1/profiles', {
+  calculateFinancialAnalysis: (body: AdvancedFinanceRequest) =>
+    requestJson<AdvancedFinanceResponse>('/api/v1/finance/analysis', {
       method: 'POST',
       body: JSON.stringify(body),
     }),
 
+  createProfile: (body: ProfileInput) =>
+    requestJson<BusinessProfile>('/api/v1/profiles', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...body,
+        documents: toApiDocuments(body.documents),
+      }),
+    }).then(toDisplayProfile),
+
   getProfile: (profileId: string) =>
-    requestJson<BusinessProfile>(`/api/v1/profiles/${profileId}`),
+    requestJson<BusinessProfile>(
+      `/api/v1/profiles/${profileId}`,
+    ).then(toDisplayProfile),
 
   patchProfile: (profileId: string, body: ProfilePatch) =>
-    requestJson<BusinessProfile>(`/api/v1/profiles/${profileId}`, {
-      method: 'PATCH',
-      body: JSON.stringify(body),
-    }),
+    requestJson<BusinessProfile>(
+      `/api/v1/profiles/${profileId}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({
+          ...body,
+          documents: toApiDocuments(body.documents),
+        }),
+      },
+    ).then(toDisplayProfile),
 
   createAssessment: (body: AssessmentRequest, idempotencyKey?: string) =>
     requestJson<Accepted>('/api/v1/assessments', {
@@ -114,6 +147,11 @@ export const apiClient = {
 
   getAssessment: (runId: string) =>
     requestJson<AssessmentResponse>(`/api/v1/assessments/${runId}`),
+
+  getOpportunityRanking: (runId: string, preferredType: OpportunityRankingPreference | null = null) =>
+    requestJson<OpportunityRankingResponse>(
+      `/api/v1/assessments/${encodeURIComponent(runId)}/ranking${preferredType ? `?preferred_type=${encodeURIComponent(preferredType)}` : ''}`,
+    ),
 
   getOpportunityDetail: (opportunityId: string, runId: string) =>
     requestJson<Opportunity>(
@@ -127,21 +165,54 @@ export const apiClient = {
     const res = await fetch(
       `${API_BASE}/api/v1/assessments/${encodeURIComponent(runId)}/report`,
       {
-        headers: {
-          'X-Viyora-Session': getOrCreateSessionId(),
-        },
+        headers: await getAuthHeaders(),
       },
     )
+
     if (!res.ok) {
       let detail = `Failed to load report (${res.status})`
+
       try {
         const body = (await res.json()) as { detail?: string }
         if (body?.detail) detail = body.detail
       } catch {
         // ignore non-JSON error
       }
+
       throw new ApiError(res.status, detail)
     }
+
     return await res.text()
+  },
+
+  getAssessmentReportPdf: async (runId: string): Promise<Blob> => {
+    const res = await fetch(
+      `${API_BASE}/api/v1/assessments/${encodeURIComponent(runId)}/report/pdf`,
+      {
+        method: 'GET',
+        headers: await getAuthHeaders(),
+      },
+    )
+
+    if (!res.ok) {
+      let detail = `Failed to download PDF (${res.status})`
+
+      try {
+        const body = (await res.json()) as { detail?: string }
+        if (body?.detail) detail = body.detail
+      } catch {
+        // ignore non-JSON error
+      }
+
+      throw new ApiError(res.status, detail)
+    }
+
+    const contentType = res.headers.get('content-type')
+
+    if (!contentType?.includes('application/pdf')) {
+      throw new Error('Server did not return a PDF document')
+    }
+
+    return await res.blob()
   },
 }

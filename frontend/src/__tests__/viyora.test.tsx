@@ -16,7 +16,11 @@ import { EMPTY_PROFILE_INPUT } from '@/types/profile'
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
+
+// Session-mode tests must not depend on the developer's local Vite configuration.
+vi.mock('@/lib/supabase', () => ({ AUTH_MODE: 'local', supabase: null }))
 
 function renderWithProviders(ui: React.ReactElement) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -66,7 +70,7 @@ describe('Viyora Frontend Core', () => {
     expect(formatEligibilityStatus('insufficient_information')).toBe('Needs More Info')
     expect(formatOpportunityState('unknown')).toBe('Status Unconfirmed')
     expect(formatDocumentLabel('business_registration')).toBe('Business Registration (BR)')
-    expect(formatDocumentLabel('business_plan')).toBe('Business Plan / Pitch Deck')
+    expect(formatDocumentLabel('business_plan')).toBe('Business Plan')
     expect(formatDocumentLabel('supplier_registration')).toBe('Supplier Registration')
   })
 
@@ -153,11 +157,14 @@ describe('Viyora Frontend Core', () => {
     renderWithProviders(<FinancialAnalysisPage />)
     const termInput = screen.getByLabelText(/Repayment \(Months\)/i)
     fireEvent.change(termInput, { target: { value: '600' } })
-    expect(screen.queryByText(/Repayment period must be 1 to 600 months/i)).not.toBeInTheDocument()
+    expect(termInput).toHaveAttribute('aria-invalid', 'false')
+    fireEvent.change(termInput, { target: { value: '601' } })
+    expect(termInput).toHaveAttribute('aria-invalid', 'true')
 
     const loanInput = screen.getByLabelText(/Loan Amount \(LKR\)/i)
     fireEvent.change(loanInput, { target: { value: '' } })
-    expect(screen.getByText(/Enter a whole loan amount greater than 0/i)).toBeInTheDocument()
+    expect(loanInput).toHaveAttribute('aria-invalid', 'true')
+    expect(loanInput).toHaveAccessibleDescription('Enter a value.')
   })
 
   it('shows empty state in EligibilityAssessmentPage when no runId exists in API mode', () => {

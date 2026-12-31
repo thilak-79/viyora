@@ -119,3 +119,54 @@ def test_postgres_integration():
         assert c.get("/api/v1/health").status_code==200
         h=headers(); pid=make_profile(c,h)
         assert run(c,h,pid,SCENARIO)["state"]=="completed"
+
+def test_report_snapshot_finance_and_owner(client):
+    h = headers()
+    pid = make_profile(client, h, business_name="Snapshot Bakery <tag>")
+    result = run(client, h, pid, SCENARIO)
+    res = client.patch(f"/api/v1/profiles/{pid}",headers=h,json={"business_name":"Updated Bakery"})
+    assert res.status_code == 200
+
+    url = f"/api/v1/assessments/{result['run_id']}/report"
+    report = client.get(url, headers=h)
+    assert report.status_code == 200
+    assert "Snapshot Bakery &lt;tag&gt;" in report.text
+    assert "Updated Bakery" not in report.text
+    assert "<tag>" not in report.text
+    assert "10000.00" in report.text
+    assert "25000.00" in report.text
+    assert "DEMO" in report.text
+    assert "Not assessed" in report.text
+    assert client.get(url, headers=headers()).status_code == 404
+
+
+def test_pdf_report_snapshot_finance_and_owner(client):
+    from io import BytesIO
+    from pypdf import PdfReader
+
+    h = headers()
+    pid = make_profile(client, h, business_name="Snapshot Bakery <tag>")
+    result = run(client, h, pid, SCENARIO)
+    assert client.patch(
+        f"/api/v1/profiles/{pid}", headers=h, json={"business_name": "Updated Bakery"}
+    ).status_code == 200
+
+    url = f"/api/v1/assessments/{result['run_id']}/report/pdf"
+    report = client.get(url, headers=h)
+    assert report.status_code == 200
+    assert report.headers["content-type"] == "application/pdf"
+    assert report.headers["content-disposition"] == f'attachment; filename="viyora-report-{result["run_id"]}.pdf"'
+    assert report.headers["cache-control"] == "no-store"
+    assert report.content.startswith(b"%PDF-")
+    content = " ".join(
+        page.extract_text() for page in PdfReader(BytesIO(report.content)).pages
+    )
+    assert "Snapshot Bakery <tag>" in content
+    assert "Updated Bakery" not in content
+    assert "10000.00" in content
+    assert "25000.00" in content
+    assert "DEMO" in content
+    assert "Not assessed" in content
+    assert "https://example.invalid/demo_loan" in content
+    assert client.get(url, headers=headers()).status_code == 404
+    assert client.get(url).status_code == 401

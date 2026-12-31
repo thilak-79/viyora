@@ -24,5 +24,10 @@ def evaluate_time(path):
 def evaluate_citations(path):
     with open(path, newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    v = citation_validity([int(r["supported"]) == 1 for r in rows])
-    return [("citation_validity", v, len(rows))]
+    done = [r for r in rows if r["supported"].strip() and r["auditor"].strip()]
+    if len(done) < len(rows):
+        print(f"citation audit: skipped {len(rows) - len(done)} unaudited claims")
+    if not done:
+        return []
+    v = citation_validity([int(r["supported"]) == 1 for r in done])
+    return [("citation_validity", v, len(done))]

@@ -51,7 +51,17 @@ const MOCK_ROADMAP: RoadmapStepItem[] = [
 export function RoadmapPage() {
   const { profile, runId, dataSourceMode } = useProfile()
   const assessment = useAssessmentQuery(dataSourceMode === 'api' ? runId : null)
-  const [completed, setCompleted] = useState<string[]>(profile ? ['rm-1'] : [])
+  const [completedByAssessment, setCompletedByAssessment] =
+    useState<Record<string, string[]>>({})
+
+  const completionScope =
+    dataSourceMode === 'mock'
+      ? 'mock'
+      : `api:${runId ?? 'none'}`
+
+  const completed =
+    completedByAssessment[completionScope] ??
+    (dataSourceMode === 'mock' && profile ? ['rm-1'] : [])
 
   if (dataSourceMode === 'api' && !runId) {
     return (
@@ -85,8 +95,8 @@ export function RoadmapPage() {
           })),
           ...Array.from(
             new Set(assessment.data.results.flatMap((r) => r.missing_documents)),
-          ).map((doc, idx) => ({
-            id: `doc-${idx}`,
+          ).map((doc) => ({
+            id: `doc:${doc}`,
             milestone: 'Missing Document',
             title: `Provide ${doc}`,
             priority: 'High' as const,
@@ -98,10 +108,28 @@ export function RoadmapPage() {
   const items = dataSourceMode === 'mock' ? MOCK_ROADMAP : liveItems
 
   const toggleStep = (id: string) => {
-    setCompleted((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+    setCompletedByAssessment((prev) => {
+      const current = prev[completionScope] ?? completed
+
+      const next = current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id]
+
+      return {
+        ...prev,
+        [completionScope]: next,
+      }
+    })
   }
 
-  const pct = items.length > 0 ? Math.round((completed.length / items.length) * 100) : 0
+  const completedCount = items.filter(
+    (item) => completed.includes(item.id),
+  ).length
+
+  const pct =
+    items.length > 0
+      ? Math.round((completedCount / items.length) * 100)
+      : 0
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -110,15 +138,26 @@ export function RoadmapPage() {
           <div className="flex items-center gap-2">
             <h2 className="text-2xl font-semibold tracking-tight text-foreground">Roadmap</h2>
             <Badge variant="outline" className="text-xs">
-              {dataSourceMode === 'mock' ? 'Mock Plan' : 'Live Assessment'}
+              {dataSourceMode === 'mock'
+                ? 'Mock Preview'
+                : assessment.data?.data_mode === 'demo'
+                  ? 'Demo Assessment'
+                  : assessment.data?.data_mode === 'live'
+                    ? 'Live Assessment'
+                    : 'Assessment'}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
             Prioritized milestones to unlock financing and tender eligibility.
           </p>
+
+          <p className="mt-1 text-xs text-muted-foreground">
+            Personal checklist progress only. Eligibility must be
+            reassessed after updating your business profile.
+          </p>
         </div>
         <Badge variant="default" className="w-fit tabular-nums">
-          {completed.length} / {items.length} Completed ({pct}%)
+          {completedCount} / {items.length} Marked ({pct}%)
         </Badge>
       </div>
 

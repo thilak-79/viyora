@@ -6,12 +6,15 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { NAV_ITEMS } from '@/config/navigation'
+import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/utils'
 
 export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const { authMode, user, signOut } = useAuth()
+  const [logoutFailed, setLogoutFailed] = useState(false)
 
   const activeItem =
     NAV_ITEMS.find((item) =>
@@ -108,10 +111,27 @@ export function AppLayout() {
             </h1>
           </div>
 
-          <Badge variant="outline" className="shrink-0 text-xs font-medium">
-            Fintech Workspace
-          </Badge>
+          {authMode === 'supabase' ? (
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="hidden truncate text-xs text-muted-foreground sm:block">
+                {user?.email}
+              </span>
+              <Button type="button" variant="outline" size="sm" onClick={async () => {
+                setLogoutFailed(false)
+                try {
+                  await signOut()
+                } catch {
+                  setLogoutFailed(true)
+                }
+              }}>Sign out</Button>
+            </div>
+          ) : (
+            <Badge variant="outline" className="shrink-0 text-xs font-medium">
+              Fintech Workspace
+            </Badge>
+          )}
         </header>
+        {logoutFailed && <p role="alert" className="p-3 text-sm text-destructive">Sign out failed. Try again.</p>}
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
           <Outlet />

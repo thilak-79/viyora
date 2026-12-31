@@ -9,7 +9,7 @@ cd frontend
 npm install
 ```
 
-Create `frontend/.env` (optional; defaults to `http://localhost:8000`):
+Create `frontend/.env.local` (optional; defaults to `http://localhost:8000`):
 
 ```env
 VITE_API_BASE_URL=http://localhost:8000
@@ -24,12 +24,13 @@ npm run dev
 ## Architecture & Authentication
 
 - **API Client (`src/lib/api.ts`)**: Typed `fetch` wrapper using `VITE_API_BASE_URL` with `ApiError` handling.
-- **Session Authentication (`getOrCreateSessionId`)**: Automatically generates and persists a UUIDv4 token in `localStorage` (`viyora_session_id`) via `crypto.randomUUID()` and attaches it as `X-Viyora-Session` to all protected `/api/v1/*` requests (omitted on `/api/v1/health`).
+- **Authentication**: For local session-header testing set `VITE_AUTH_MODE=session`. For a Supabase backend set `VITE_AUTH_MODE=supabase`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_PUBLISHABLE_KEY` (or the existing `VITE_SUPABASE_ANON_KEY`). Use only public browser keys. Restart Vite after editing local settings.
+- Protected API requests, HTML previews and PDF downloads use the same authentication mode. Health is public.
 - **TanStack Query (`src/hooks/useAssessment.ts`)**:
   - `useHealthQuery`, `useCreateProfileMutation`, `usePatchProfileMutation`, `useCreateAssessmentMutation`
   - `useAssessmentQuery(runId)`: Polls `GET /api/v1/assessments/{run_id}` every `2s` while `state` is `queued` or `running`.
   - `useOpportunityDetailQuery(opportunityId, runId)` & `useAssessmentReportQuery(runId)`
-- **Shared State (`src/context/ProfileContext.tsx`)**: Persists `viyora_profile_id` and `viyora_run_id` in `localStorage` and keeps `dataSourceMode` (`'api' | 'mock'`) explicitly separate—API mode never falls back to mock data.
+- **Shared State (`src/context/ProfileContext.tsx`)**: Persists `viyora_profile_id` and `viyora_run_id` in `localStorage` (scoped by account in Supabase mode) and keeps `dataSourceMode` (`'api' | 'mock'`) explicitly separate—API mode never falls back to mock data.
 - **Code Splitting (`src/App.tsx`)**: Route-based `React.lazy` + `Suspense` across all 10 pages.
 
 ## Implemented Pages & Integrations
@@ -42,15 +43,8 @@ npm run dev
 - **Competitor Analysis (`/competitor-analysis`)**: Interactive OpenStreetMap (`react-leaflet`) with `CircleMarker` popups mapped from `assessment.data.competitors`.
 - **Business Readiness (`/business-readiness`)**: Maps `assessment.data.readiness` (`completed`, `missing`, `needs_review`) with progress tracking and source links.
 - **Roadmap (`/roadmap`)**: Prioritized action plan generated from `readiness` steps and `missing_documents`.
-- **Reports (`/reports`)**: Print-ready assessment report with `Print / Export PDF` (`window.print()`) and `Export HTML` from `GET /api/v1/assessments/{run_id}/report`.
+- **Reports (`/reports`)**: Preview the saved assessment and export its HTML or PDF, including saved advanced finance inputs.
 
-## Build, Lint & Test Results
+## Validation
 
-- `npm run build` (`tsc -b && vite build`): **Passed** (`0` errors; initial JS bundle `343.56 kB`, gzip `111.69 kB`).
-- `npm run lint` (`eslint .`): **Passed** (`0` errors; `2` unused-directive warnings in `src/components/ui/badge.tsx` and `src/components/ui/button.tsx`).
-- `npm test` (`vitest run`): **Passed** (`1` test file, `6/6` tests passed in `src/__tests__/viyora.test.tsx`).
-
-## Known Limitations & Pending Work
-
-- **Supabase Bearer Authentication**: Pending; the frontend currently uses the prototype `X-Viyora-Session` UUIDv4 header required by `backend/app/api/deps.py`.
-- **E2E Browser Tests**: Playwright is not yet configured, and live end-to-end verification against a running FastAPI server on port `8000` is pending backend dependencies (`fastapi`) in the local Python environment.
+Run `npm ci`, `npm run lint`, `npm run build` and `npm run test`. In Supabase mode, check sign-in, profile restoration, opportunity ranking, financial scenarios, both report downloads, and sign-out with two separate test accounts.

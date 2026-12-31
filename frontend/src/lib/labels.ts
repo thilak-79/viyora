@@ -31,7 +31,7 @@ export function formatDocumentLabel(docId: string): string {
     case 'business_registration':
       return 'Business Registration (BR)'
     case 'business_plan':
-      return 'Business Plan / Pitch Deck'
+      return 'Business Plan'
     case 'supplier_registration':
       return 'Supplier Registration'
     default:

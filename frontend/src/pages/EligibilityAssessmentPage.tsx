@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { AssessmentStateNotice } from '@/components/AssessmentStateNotice'
+import { formatDocumentLabel } from '@/lib/labels'
 import { useProfile } from '@/context/ProfileContext'
 import { useAssessmentQuery } from '@/hooks/useAssessment'
 
@@ -415,7 +416,7 @@ export function EligibilityAssessmentPage() {
                 ) : (
                   <ul className="list-disc pl-5 space-y-1.5 text-sm text-foreground">
                     {assessment.missing_documents.map((doc) => (
-                      <li key={doc}>{doc}</li>
+                      <li key={doc}>{formatDocumentLabel(doc)}</li>
                     ))}
                   </ul>
                 )}

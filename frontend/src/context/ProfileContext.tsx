@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { ApiError, apiClient } from '@/lib/api'
 import type { ProfileInput } from '@/types/profile'
 
@@ -21,18 +21,20 @@ interface ProfileContextValue {
 
 const ProfileContext = createContext<ProfileContextValue | undefined>(undefined)
 
-export function ProfileProvider({ children }: { children: ReactNode }) {
+export function ProfileProvider({ children, owner }: { children: ReactNode; owner?: string }) {
+  const profileKey = owner ? `viyora_profile_id:${owner}` : 'viyora_profile_id'
+  const runKey = owner ? `viyora_run_id:${owner}` : 'viyora_run_id'
   const [profile, setProfileState] = useState<ProfileInput | null>(null)
   const [profileId, setProfileIdState] = useState<string | null>(() => {
     try {
-      return window.localStorage.getItem('viyora_profile_id')
+      return window.localStorage.getItem(profileKey)
     } catch {
       return null
     }
   })
   const [runId, setRunIdState] = useState<string | null>(() => {
     try {
-      return window.localStorage.getItem('viyora_run_id')
+      return window.localStorage.getItem(runKey)
     } catch {
       return null
     }
@@ -41,25 +43,25 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const [isProfileLoading, setIsProfileLoading] = useState(false)
   const [profileError, setProfileError] = useState<string | null>(null)
 
-  const setProfileId = (id: string | null) => {
+  const setProfileId = useCallback((id: string | null) => {
     setProfileIdState(id)
     try {
-      if (id) window.localStorage.setItem('viyora_profile_id', id)
-      else window.localStorage.removeItem('viyora_profile_id')
+      if (id) window.localStorage.setItem(profileKey, id)
+      else window.localStorage.removeItem(profileKey)
     } catch {
       // ignore storage errors
     }
-  }
+  }, [profileKey])
 
-  const setRunId = (id: string | null) => {
+  const setRunId = useCallback((id: string | null) => {
     setRunIdState(id)
     try {
-      if (id) window.localStorage.setItem('viyora_run_id', id)
-      else window.localStorage.removeItem('viyora_run_id')
+      if (id) window.localStorage.setItem(runKey, id)
+      else window.localStorage.removeItem(runKey)
     } catch {
       // ignore storage errors
     }
-  }
+  }, [runKey])
 
   useEffect(() => {
     if (dataSourceMode !== 'api' || !profileId || profile !== null) return
@@ -106,7 +108,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [dataSourceMode, profileId, profile])
+  }, [dataSourceMode, profileId, profile, setProfileId, setRunId])
 
   const setProfile = (next: ProfileInput) => {
     setProfileState(next)

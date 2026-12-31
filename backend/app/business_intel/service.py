@@ -1,7 +1,7 @@
 """Adapter the captain's live mode imports: app.business_intel.service.enrich(profile).
 Returns only fields allowed by the shared ContextResult contract.
 A readiness step is never marked "completed": a profile answer is not proof."""
-import csv
+import csv, json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -38,10 +38,15 @@ def enrich(profile, fetch=core.overpass_fetch, snapshot_dir=SNAPSHOT_DIR) -> dic
         if snap.exists():
             with open(snap, newline="", encoding="utf-8") as f:
                 first = next(csv.DictReader(f), None)
+            meta = snap.with_suffix(".meta.json")
+            if first is None and meta.exists():
+                saved = json.loads(meta.read_text(encoding="utf-8"))
+                first = saved if saved.get("records") == 0 else None
             if first:
                 result = core.enrich(p, fetch=core.snapshot_fetch(snap))
                 retrieved = _when(first["retrieved_at"])
-                extra.append(f"Live lookup failed; showing cached OpenStreetMap data from {first['retrieved_at']}.")
+                extra.append(f"Live lookup failed; showing cached OpenStreetMap data saved {first['retrieved_at']}"
+                             + (f" (map data dated {first['data_date']})." if first.get("data_date") else "."))
 
     s = result.competitor_summary
     if s:

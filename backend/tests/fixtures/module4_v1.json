@@ -1,0 +1,59 @@
+
+{
+  "version": "1.0.0",
+  "synthetic": true,
+  "description": "Module 4 regression test scenarios",
+  "financial_cases": [
+    {
+      "case_id": "FIN001",
+      "input": {
+        "principal_lkr": 1000000,
+        "annual_interest_rate_pct": 12,
+        "months": 36,
+        "monthly_revenue_lkr": 250000,
+        "monthly_cost_lkr": 170000
+      },
+      "expected": {
+        "monthly_payment_lkr": "33214.31",
+        "total_interest_lkr": "195715.15",
+        "monthly_cash_flow_after_payment_lkr": "46785.69"
+      }
+    },
+    {
+      "case_id": "FIN002",
+      "input": {
+        "principal_lkr": 120000,
+        "annual_interest_rate_pct": 0,
+        "months": 12
+      },
+      "expected": {
+        "monthly_payment_lkr": "10000.00",
+        "total_interest_lkr": "0.00",
+        "monthly_cash_flow_after_payment_lkr": null
+      }
+    }
+  ],
+  "eligibility_cases": [
+    {
+      "case_id": "ELG001",
+      "registered": true,
+      "documents": ["business_plan"],
+      "expected_status": "potentially_eligible",
+      "missing_documents": []
+    },
+    {
+      "case_id": "ELG002",
+      "registered": false,
+      "documents": [],
+      "expected_status": "potentially_ineligible",
+      "missing_documents": ["business_plan"]
+    },
+    {
+      "case_id": "ELG003",
+      "registered": null,
+      "documents": null,
+      "expected_status": "insufficient_information",
+      "missing_documents": ["business_plan"]
+    }
+  ]
+}

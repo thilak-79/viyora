@@ -1,8 +1,131 @@
 [
-  {"step_id": "reg_01", "action": "Check registration route for your business type",
-   "applies_if": {"registered": [false, null]}, "institution": "TODO_VERIFY",
-   "source_url": null, "retrieved_at": null},
-  {"step_id": "lic_01", "action": "Check local authority trade licence requirement",
-   "applies_if": {}, "institution": "TODO_VERIFY",
-   "source_url": null, "retrieved_at": null}
+ {
+  "step_id": "reg_01",
+  "action": "If trading as a sole proprietorship or a partnership of 2-20, register the business name. New certificates are issued by the Divisional Secretariat where the business is located. Documents include a request letter, Grama Niladhari report certified by the Divisional Secretary, trade licence or council payment receipt, NIC copies, land ownership details and a photo of the site and nameplate. A residence certificate is also needed if you live in another division, plus any approvals your business type requires.",
+  "applies_if": {
+   "registered": [
+    false,
+    null
+   ],
+   "district": [
+    "kandy"
+   ]
+  },
+  "institution": "Divisional Secretariat / Department of Trade, Commerce and Tourism, Central Province",
+  "source_url": "https://www.tourism.cp.gov.lk/en/tourism-business-registration",
+  "retrieved_at": "2026-12-22",
+  "source_id": "rs_007",
+  "locator": "Business Name Registration, list of documents",
+  "verified": false,
+  "review_note": "AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+ },
+ {
+  "step_id": "lic_01",
+  "action": "Ask the local council for a trade licence (or a payment receipt where no licence is granted). The province asks for one of these when you register the business name.",
+  "applies_if": {
+   "district": [
+    "kandy"
+   ]
+  },
+  "institution": "Local council / Kandy Municipal Council",
+  "source_url": "https://www.tourism.cp.gov.lk/en/tourism-business-registration",
+  "retrieved_at": "2026-12-22",
+  "source_id": "rs_007",
+  "locator": "Documents list, items 3-4",
+  "verified": false,
+  "review_note": "Conflict: the Kandy council page (rs_004) asks for a business registration certificate first. Phone the council. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+ },
+ {
+  "step_id": "cmp_01",
+  "action": "Only if you want a private company: get name approval, then file Form 1, Form 18, Form 19 and two copies of the Articles of Association with the Registrar of Companies.",
+  "applies_if": {
+   "registered": [
+    false,
+    null
+   ]
+  },
+  "institution": "Department of the Registrar of Companies",
+  "source_url": "https://srilankatradeportal.gov.lk/index.php?r=searchProcedure%2Fview1&id=40",
+  "retrieved_at": "2026-12-22",
+  "source_id": "rs_006",
+  "locator": "Manual registration: documents and steps",
+  "verified": false,
+  "review_note": "Page looks old (forms dated 2017-2018). Fees deliberately left out. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+ },
+ {
+  "step_id": "tax_01",
+  "action": "Obtain a Taxpayer Identification Number (TIN) through IRD e-services. An individual needs a NIC, the business registration certificate if adding a proprietorship, and proof of address if it differs from the NIC. Partnerships and companies need different documents; see the IRD guide.",
+  "applies_if": {},
+  "institution": "Inland Revenue Department",
+  "source_url": "https://www.ird.gov.lk/en/Downloads/SiteAssets/TPR_Guidelines_2026_E.pdf",
+  "retrieved_at": "2026-12-22",
+  "source_id": "rs_001",
+  "locator": "Obtaining a TIN, supporting documents (PDF page 2)",
+  "verified": true,
+  "review_note": "Module owner read rs_001 page 2 and approved on 2026-12-25."
+ },
+ {
+  "step_id": "food_01",
+  "action": "Apply to register the bakery premises with the Food Authority, with certified documents, food handlers' medical report and processing fee. The certificate is valid for two years; apply to renew three months before it expires. Premises with a valid ISO 22000 (or higher) food safety certification are exempt.",
+  "applies_if": {
+   "sector": [
+    "bakery"
+   ]
+  },
+  "institution": "Food Authority (ask the area Medical Officer of Health)",
+  "source_url": "https://faolex.fao.org/docs/pdf/srl195987.pdf",
+  "retrieved_at": "2026-12-22",
+  "source_id": "rs_002",
+  "locator": "Regulations 2, 10, 18; Schedule II F",
+  "verified": false,
+  "review_note": "Regulation 22 exempts certain certified premises. Check for later amendments. Bakery fee is not listed by name in Schedule V. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+ },
+ {
+  "step_id": "food_02",
+  "action": "Before employing food handlers, have each certified fit by a Medical Officer registered with the Sri Lanka Medical Council. Handlers must wear protective clothing including head covering, gloves, masks and footwear. Medical examinations are repeated as the area Medical Officer of Health decides.",
+  "applies_if": {
+   "sector": [
+    "bakery"
+   ]
+  },
+  "institution": "Medical Officer of Health",
+  "source_url": "https://www.eohfs.health.gov.lk/food/images/pdf/regulations/food_hygiene_regulations_2011_en.pdf",
+  "retrieved_at": "2026-12-22",
+  "source_id": "rs_003",
+  "locator": "Regulations 11 and 12(1) (PDF page 5)",
+  "verified": false,
+  "review_note": "Check for later amendments. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+ },
+ {
+  "step_id": "food_03",
+  "action": "If your shop serves ready-to-eat food as a supermarket, or is a food store, check whether the premises must be registered with the Food Authority.",
+  "applies_if": {
+   "sector": [
+    "grocery"
+   ]
+  },
+  "institution": "Food Authority (ask the area Medical Officer of Health)",
+  "source_url": "https://faolex.fao.org/docs/pdf/srl195987.pdf",
+  "retrieved_at": "2026-12-22",
+  "source_id": "rs_002",
+  "locator": "Regulation 2; Schedule II H, I",
+  "verified": false,
+  "review_note": "Added 2026-12-25 from saved copy; human check pending. Exemption in regulation 22 applies."
+ },
+ {
+  "step_id": "env_01",
+  "action": "Check the Environmental Protection Licence for your daily flour input: under 250 kg is Part D (local authority); 250 to under 1000 kg is Part C and 1000 kg or more is Part B (Central Environmental Authority).",
+  "applies_if": {
+   "sector": [
+    "bakery"
+   ]
+  },
+  "institution": "Local authority or Central Environmental Authority",
+  "source_url": "https://www.cea.lk/web/images/pdf/2022/Act/2264-18_E.pdf",
+  "retrieved_at": "2026-12-22",
+  "source_id": "rs_008",
+  "locator": "Gazette 2264/18: B item 23, C item 16, D item 15",
+  "verified": false,
+  "review_note": "Issuing bodies are from rs_005. BOI-registered businesses apply through the BOI. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+ }
 ]

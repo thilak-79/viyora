@@ -16,9 +16,11 @@ def test_competitors_sorted_and_sourced():
     assert r.competitor_summary.observed_count == 2
 
 
-def test_unverified_steps_need_review():
+def test_only_verified_steps_are_confirmed():
     r = enrich(PROFILE, fetch=fake_fetch)
-    assert r.readiness and all(s.state == "needs_review" for s in r.readiness)
+    states = {s.step_id: s.state for s in r.readiness}
+    assert states.pop("tax_01") == "confirmed"
+    assert states and set(states.values()) == {"needs_review"}
 
 
 def test_fetch_failure_is_graceful():

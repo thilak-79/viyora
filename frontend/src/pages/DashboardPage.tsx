@@ -105,6 +105,41 @@ export function DashboardPage() {
   const liveData = dataSourceMode === 'api' ? assessment.data : undefined
   const completion = computeProfileCompletion(profile)
 
+  const pendingTasks =
+    dataSourceMode === 'mock'
+      ? MOCK_ASSESSMENT.pendingTasks
+      : liveData &&
+          !assessment.isError &&
+          (
+            liveData.state === 'completed' ||
+            liveData.state === 'partial'
+          )
+        ? [
+            ...Array.from(
+              new Set(
+                liveData.results.flatMap(
+                  (result) => result.missing_documents,
+                ),
+              ),
+            ).map((document) => ({
+              id: `doc:${document}`,
+              title: `Provide ${document.replace(/_/g, ' ')}`,
+              priority: 'High',
+              route: '/business-profile',
+            })),
+
+            ...liveData.readiness
+              .filter((step) => step.state !== 'completed')
+              .map((step) => ({
+                id: `readiness:${step.step_id}`,
+                title: step.action,
+                priority:
+                  step.state === 'missing' ? 'High' : 'Medium',
+                route: '/business-readiness',
+              })),
+          ]
+        : []
+
   if (viewState === 'loading') {
     return (
       <div className="space-y-6">
@@ -198,9 +233,17 @@ export function DashboardPage() {
           <Button
             variant="outline"
             size="sm"
+            disabled={
+              dataSourceMode === 'api' &&
+              (!runId || assessment.isFetching)
+            }
             onClick={() => {
-              setViewState('loading')
-              setTimeout(() => setViewState('ready'), 600)
+              if (dataSourceMode === 'api') {
+                if (runId) void assessment.refetch()
+              } else {
+                setViewState('loading')
+                setTimeout(() => setViewState('ready'), 600)
+              }
             }}
           >
             <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
@@ -469,7 +512,11 @@ export function DashboardPage() {
               <CardDescription>Recommended next steps to improve readiness</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              {MOCK_ASSESSMENT.pendingTasks.map((task) => (
+              {pendingTasks.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No pending actions returned by the current assessment.
+                </p>
+              ) : pendingTasks.map((task) => (
                 <Link
                   key={task.id}
                   to={task.route}

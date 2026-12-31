@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, update
 from app.config import Settings
 from app.api.routes import router
+from app.api.advanced_finance import router as advanced_finance_router
 from app.db.session import make_engine, make_session_factory
 from app.db.models import RunRow, utcnow
 from app.agents.graph import build_graph
@@ -58,6 +59,7 @@ def create_app(settings:Settings|None=None, services=None):
         expose_headers=["X-Request-ID"])
     app.middleware("http")(request_observation)
     app.include_router(router)
+    app.include_router(advanced_finance_router)
     return app
 
 app=create_app()

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Calendar, ExternalLink, RefreshCw, Search } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,6 +21,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatEligibilityStatus, formatOpportunityState } from '@/lib/labels'
+import { sortDiscoveryOpportunities, type DiscoverySortKey } from '@/lib/opportunity-ranking'
 import type {
   DiscoveryOpportunity,
   EligibilityStatus,
@@ -31,9 +32,13 @@ interface OpportunityDiscoveryViewProps {
   title: string
   description: string
   opportunities: DiscoveryOpportunity[]
+  dataLabel?: string
+  enableRanking?: boolean
+  onRefresh?: () => void
+  isRefreshing?: boolean
+  isLoading?: boolean
+  rankingPanel?: ReactNode
 }
-
-type SortKey = 'deadline' | 'amount' | 'title'
 
 function formatDeadline(iso: string | null): string {
   if (!iso) return 'Not specified'
@@ -61,13 +66,20 @@ export function OpportunityDiscoveryView({
   title,
   description,
   opportunities,
+  dataLabel = 'Mock Data',
+  enableRanking = false,
+  onRefresh,
+  isRefreshing = false,
+  isLoading = false,
+  rankingPanel,
 }: OpportunityDiscoveryViewProps) {
   const [search, setSearch] = useState('')
   const [stateFilter, setStateFilter] = useState<'all' | OpportunityState>('all')
   const [eligibilityFilter, setEligibilityFilter] = useState<'all' | EligibilityStatus>('all')
-  const [sortBy, setSortBy] = useState<SortKey>('deadline')
+  const [sortBy, setSortBy] = useState<DiscoverySortKey>(enableRanking ? 'rank' : 'deadline')
   const [loading, setLoading] = useState(false)
-  const [selected, setSelected] = useState<DiscoveryOpportunity | null>(null)
+  const [selectedId, setSelected] = useState<string | null>(null)
+  const selected = opportunities.find((item) => item.opportunity_id === selectedId) ?? null
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -81,17 +93,7 @@ export function OpportunityDiscoveryView({
       return true
     })
 
-    const stateRank: Record<OpportunityState, number> = { active: 0, unknown: 1, closed: 2 }
-
-    return [...list].sort((a, b) => {
-      const rankDiff = stateRank[a.state] - stateRank[b.state]
-      if (rankDiff !== 0) return rankDiff
-      if (sortBy === 'title') return a.title.localeCompare(b.title)
-      if (sortBy === 'amount') return (b.amount_lkr ?? -1) - (a.amount_lkr ?? -1)
-      const aTime = a.deadline_at ? new Date(a.deadline_at).getTime() : Number.MAX_SAFE_INTEGER
-      const bTime = b.deadline_at ? new Date(b.deadline_at).getTime() : Number.MAX_SAFE_INTEGER
-      return aTime - bTime
-    })
+    return sortDiscoveryOpportunities(list, sortBy)
   }, [opportunities, search, stateFilter, eligibilityFilter, sortBy])
 
   const simulateRefresh = () => {
@@ -106,17 +108,19 @@ export function OpportunityDiscoveryView({
           <div className="flex items-center gap-2">
             <h2 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h2>
             <Badge variant="outline" className="text-xs">
-              Mock Data
+              {dataLabel}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         </div>
 
-        <Button variant="outline" size="sm" onClick={simulateRefresh}>
+        <Button variant="outline" size="sm" onClick={onRefresh ?? simulateRefresh} disabled={isRefreshing || loading}>
           <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
           Refresh
         </Button>
       </div>
+
+      {rankingPanel}
 
       {/* Filters & Search */}
       <Card>
@@ -136,8 +140,12 @@ export function OpportunityDiscoveryView({
               value={stateFilter}
               onValueChange={(val) => setStateFilter((val ?? 'all') as 'all' | OpportunityState)}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Status" />
+              <SelectTrigger className="w-full">
+                <SelectValue>
+                  {stateFilter === 'all'
+                    ? 'All States'
+                    : formatOpportunityState(stateFilter)}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All States</SelectItem>
@@ -153,8 +161,12 @@ export function OpportunityDiscoveryView({
                 setEligibilityFilter((val ?? 'all') as 'all' | EligibilityStatus)
               }
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Eligibility" />
+              <SelectTrigger className="w-full">
+                <SelectValue>
+                  {eligibilityFilter === 'all'
+                    ? 'All Eligibility'
+                    : formatEligibilityStatus(eligibilityFilter)}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Eligibility</SelectItem>
@@ -165,11 +177,19 @@ export function OpportunityDiscoveryView({
               </SelectContent>
             </Select>
 
-            <Select value={sortBy} onValueChange={(val) => setSortBy((val ?? 'deadline') as SortKey)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Sort by" />
+            <Select value={sortBy} onValueChange={(val) => setSortBy((val ?? (enableRanking ? 'rank' : 'deadline')) as DiscoverySortKey)}>
+              <SelectTrigger className="w-full">
+                <SelectValue>
+                  {{
+                    rank: 'Backend Rank',
+                    deadline: 'Earliest Deadline',
+                    amount: 'Highest Amount',
+                    title: 'Title (A-Z)',
+                  }[sortBy]}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
+                {enableRanking && <SelectItem value="rank">Sort: Backend Rank</SelectItem>}
                 <SelectItem value="deadline">Sort: Earliest Deadline</SelectItem>
                 <SelectItem value="amount">Sort: Highest Amount</SelectItem>
                 <SelectItem value="title">Sort: Title (A–Z)</SelectItem>
@@ -180,7 +200,7 @@ export function OpportunityDiscoveryView({
       </Card>
 
       {/* Results */}
-      {loading ? (
+      {loading || isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Card key={i}>
@@ -224,6 +244,12 @@ export function OpportunityDiscoveryView({
                   <div className="space-y-1">
                     <CardTitle className="text-base leading-snug">{item.title}</CardTitle>
                     <CardDescription>{item.provider}</CardDescription>
+                    {item.ranking && (
+                      <Badge variant="outline" className="mt-1">Overall rank #{item.ranking.rank}</Badge>
+                    )}
+                    {item.ranking_exclusion && (
+                      <Badge variant="secondary" className="mt-1">Not ranked: {item.ranking_exclusion}</Badge>
+                    )}
                   </div>
                   <Badge variant={stateBadgeVariant(item.state)} className="shrink-0">
                     {formatOpportunityState(item.state)}
@@ -233,6 +259,28 @@ export function OpportunityDiscoveryView({
 
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">{item.match_reason}</p>
+
+                {item.ranking && (
+                  <div className="space-y-1 rounded-md border border-border p-3 text-xs">
+                    <p>
+                      {item.ranking.mandatory_total > 0
+                        ? <strong>{item.ranking.mandatory_passed} of {item.ranking.mandatory_total} mandatory checks satisfied</strong>
+                        : 'No mandatory requirements supplied'}
+                    </p>
+                    {item.ranking.missing_documents.length > 0 && (
+                      <p className="text-muted-foreground">Missing or unconfirmed: {item.ranking.missing_documents.join(', ')}</p>
+                    )}
+                    {item.ranking.preferred_type_match !== null && (
+                      <p className="text-muted-foreground">{item.ranking.preferred_type_match ? 'Matches selected preference' : 'Outside selected preference'}</p>
+                    )}
+                  </div>
+                )}
+                {item.ranking_exclusion && (
+                  <p className="rounded-md border border-border p-3 text-xs text-muted-foreground">
+                    Excluded from ranking: {item.ranking_exclusion === 'expired' ? 'deadline has passed' : 'opportunity is closed'}.
+                    Eligibility shown is from the saved assessment.
+                  </p>
+                )}
 
                 <div className="grid grid-cols-2 gap-3 text-xs rounded-md border border-border bg-muted/30 p-3">
                   <div>
@@ -269,7 +317,7 @@ export function OpportunityDiscoveryView({
                         <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
-                    <Button size="sm" variant="outline" onClick={() => setSelected(item)}>
+                    <Button size="sm" variant="outline" onClick={() => setSelected(item.opportunity_id)}>
                       View Details
                     </Button>
                   </div>
@@ -282,7 +330,7 @@ export function OpportunityDiscoveryView({
 
       {/* Opportunity Detail Dialog */}
       <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto">
           {selected && (
             <>
               <DialogHeader>
@@ -303,6 +351,21 @@ export function OpportunityDiscoveryView({
 
               <div className="space-y-4 text-sm">
                 <p className="text-muted-foreground">{selected.match_reason}</p>
+
+                {selected.ranking && (
+                  <section className="space-y-2 rounded-md border border-border p-3">
+                    <h4 className="font-semibold">Overall rank #{selected.ranking.rank}</h4>
+                    <ul className="list-disc pl-5 space-y-1 text-xs">
+                      {selected.ranking.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+                    </ul>
+                    {selected.ranking.missing_documents.length > 0 && (
+                      <p className="text-xs text-muted-foreground">Missing or unconfirmed: {selected.ranking.missing_documents.join(', ')}</p>
+                    )}
+                  </section>
+                )}
+                {selected.ranking_exclusion && (
+                  <p className="text-xs text-muted-foreground">Excluded from ranking: {selected.ranking_exclusion}.</p>
+                )}
 
                 <div className="grid grid-cols-2 gap-3 rounded-md border border-border p-3 text-xs">
                   <div>
