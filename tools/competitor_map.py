@@ -14,13 +14,11 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
-from app.business_intel.enrich import DISTRICT_CENTRES
+from app.business_intel.enrich import DISTRICT_CENTRES, DOUBTFUL_RECORDS as DOUBTFUL
 
 CENTRE = DISTRICT_CENTRES["kandy"]
 RADIUS_M = 2000
 SECTORS = ["bakery", "grocery", "tailoring"]
-# Names or tags that look wrong. Still counted; marked for a human check.
-DOUBTFUL = {"node/1837320480", "way/553807202", "way/573048552"}
 
 
 def offset_m(lat, lon, centre=CENTRE):

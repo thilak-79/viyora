@@ -37,3 +37,12 @@ def test_unsupported_scope_warns_not_invents():
 def test_registered_true_skips_registration_step():
     r = enrich({**PROFILE, "registered": True}, fetch=fake_fetch)
     assert all(s.step_id != "reg_01" for s in r.readiness)
+
+
+def test_doubtful_records_are_flagged_not_removed():
+    def fetch(*a):
+        return [{"id": "way/553807202", "lat": 7.29, "lon": 80.63, "tags": {"name": "A"}},
+                {"id": "node/1", "lat": 7.30, "lon": 80.64, "tags": {"name": "B"}}]
+    r = enrich({"sector": "grocery", "district": "Kandy"}, fetch=fetch)
+    assert len(r.competitors) == 2
+    assert any(w.startswith("1 of these records") for w in r.warnings)
