@@ -36,5 +36,34 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements*.txt
       - run: pip install -r requirements-dev.txt
-      - run: alembic upgrade head
+      # Only on the disposable pgvector service above, never on a shared DB.
+      - name: Check Module 3 upgrade, rollback and metadata
+        run: |
+          alembic upgrade 0002_shared_sources
+          alembic upgrade head
+          alembic downgrade 0002_shared_sources
+          alembic upgrade head
+          alembic check
+          python -m scripts.check_integrations
+          python -m scripts.rag_corpus
+          python ../evaluation/module3_eval_harness.py
       - run: pytest -q
+
+  frontend-regressions:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run test -- --maxWorkers=1
+      - run: npm run build

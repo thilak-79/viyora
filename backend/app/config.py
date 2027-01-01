@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     llm_api_key: SecretStr = SecretStr("")
     llm_model: str = ""
+    gemini_api_key: SecretStr = SecretStr("")
+    rag_opportunity_map: str = ""
+    embedding_model: str = Field(default="gemini-embedding-001", min_length=1, max_length=200)
+    embedding_dimension: int = Field(default=768, ge=768, le=768)
     llm_timeout_seconds: float = Field(default=12, gt=0, le=60)
     discovery_max_attempts: int = Field(default=2, ge=1, le=2)
     app_env: Literal["local", "deployment"] = "local"

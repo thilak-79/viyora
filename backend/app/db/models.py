@@ -32,7 +32,8 @@ class RunRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
-from sqlalchemy import Table, Column, Text, Integer, Boolean, Float
+from sqlalchemy import Table, Column, Text, Integer, Boolean, Float, Index, text
+from pgvector.sqlalchemy import Vector
 
 sources = Table("sources", Base.metadata,
     Column("source_id",String(128),primary_key=True),
@@ -45,7 +46,16 @@ chunks = Table("chunks",Base.metadata,Column("chunk_id",String(128),primary_key=
     Column("source_id",String(128),ForeignKey("sources.source_id"),nullable=False,index=True),
     Column("page",Integer),Column("section",Text),Column("chunk_index",Integer,nullable=False),
     Column("text",Text,nullable=False),Column("embedding_model",String(200)),
+    Column("embedding_dim", Integer),
+    Column("chunk_hash", String(64)),
+    Column("embedding", Vector(768).with_variant(JSON(none_as_null=True), "sqlite")),
     UniqueConstraint("source_id","chunk_index",name="uq_source_chunk"))
+Index("ix_chunks_embedding_hnsw", chunks.c.embedding,
+      postgresql_using="hnsw", postgresql_ops={"embedding": "vector_cosine_ops"},
+      postgresql_with={"m": 16, "ef_construction": 64},
+      info={"postgresql_only": True}).ddl_if(dialect="postgresql")
+chunks.append_constraint(Index("ix_chunks_text_fts", text("to_tsvector('english'::regconfig, text)"),
+      postgresql_using="gin", info={"postgresql_only": True}).ddl_if(dialect="postgresql"))
 opportunities = Table("opportunities",Base.metadata,Column("opportunity_id",String(128),primary_key=True),
     Column("source_id",String(128),ForeignKey("sources.source_id"),nullable=False),
     Column("type",String(10),nullable=False),Column("title",Text,nullable=False),
