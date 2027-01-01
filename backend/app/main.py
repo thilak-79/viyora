@@ -12,7 +12,7 @@ from app.integrations.demo import DemoServices
 from app.integrations.live import LiveServices
 from app.observability import configure_events, request_observation, event
 from app.security import AssessmentLimiter
-from app.deployment import verify_deployment
+from app.deployment import verify_deployment, verify_hosted_demo
 
 def create_app(settings:Settings|None=None, services=None):
     settings=settings or Settings()
@@ -29,6 +29,7 @@ def create_app(settings:Settings|None=None, services=None):
         # simultaneously with a second worker. Durable queue required for production.
         try:
             if settings.app_env == "deployment":
+                verify_hosted_demo(settings)
                 verify_deployment(engine)
             if "assessment_runs" in inspect(engine).get_table_names():
                 with factory() as db:

@@ -1,3 +1,4 @@
+import re
 from html import escape
 from app.schemas.models import AssessmentResponse, BusinessProfile
 from app.schemas.advanced_finance import AdvancedFinanceResponse
@@ -26,8 +27,18 @@ a { color: #07583d; }
 }
 """
 
+# Not allowed in XML, so they would make the PDF export fail. They occur in PDF text and pasted input.
+CONTROL_CHARACTERS = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+
 def safe(value):
-    return escape("Unavailable" if value is None else str(value), quote=True)
+    text = "Unavailable" if value is None else str(value)
+    return escape(CONTROL_CHARACTERS.sub(" ", text), quote=True)
+
+def location(evidence):
+    """Web pages have no page number, so their section is the only location."""
+    parts = [f"Page {evidence.page}"] if evidence.page else []
+    parts += [f"Section {evidence.section}"] if evidence.section else []
+    return safe(" | ".join(parts) or "Page unavailable")
 
 def table(rows):
     return "<table><tbody>" + "".join(
@@ -202,11 +213,12 @@ def report_body(
         if opp:
             blocks.append(f"<p>Provider: {safe(opp.provider)} | Availability: {safe(opp.state)} | Deadline: {safe(opp.deadline_at)}</p>")
         for check in item.checks:
-            blocks.append(f"<p>{safe(check.rule_id)}: <strong>{safe(check.status)}</strong> - {safe(check.reason)}</p>")
+            blocks.append(f"<p>{safe(check.rule_id)}: <strong>{safe(check.status)}</strong> - {safe(check.reason)} "
+                          f"[Evidence: {safe(', '.join(check.evidence_ids) or None)}]</p>")
         for evidence in (opp.evidence if opp else []):
             blocks.append(
                 f'<div class="evidence"><p>Evidence {safe(evidence.evidence_id)}: {source(evidence.source_url)}'
-                f' | Page {safe(evidence.page)} | Retrieved {safe(evidence.retrieved_at.isoformat())}</p>'
+                f' | {location(evidence)} | Retrieved {safe(evidence.retrieved_at.isoformat())}</p>'
                 f'<p>{safe(evidence.quote)}</p></div>'
             )
         if item.missing_documents:

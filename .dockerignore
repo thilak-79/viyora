@@ -1,0 +1,39 @@
+# Allowlist: a file that is not named here never reaches Docker, so secrets, private documents,
+# database dumps, keys and certificates stay out whatever they are called.
+# New Python package? Add its folder. New runtime data file? Add its exact name here and to the
+# hosted stage in backend/Dockerfile. Avoid `**`: some builders skip subfolders with it.
+*
+!backend/requirements.txt
+!backend/requirements-dev.txt
+!backend/pytest.ini
+!backend/alembic.ini
+!backend/alembic/env.py
+!backend/alembic/script.py.mako
+!backend/alembic/versions/*.py
+!backend/app/*.py
+!backend/app/agents/*.py
+!backend/app/api/*.py
+!backend/app/business_intel/*.py
+!backend/app/db/*.py
+!backend/app/eligibility/*.py
+!backend/app/financial_engine/*.py
+!backend/app/integrations/*.py
+!backend/app/rag/*.py
+!backend/app/schemas/*.py
+!backend/app/business_intel/data/readiness_steps.json
+!backend/evaluation/demo_cases.json
+!backend/scripts/*.py
+!backend/scripts/readonly_target_check.sql
+!data/fixtures/assessment_demo.json
+!data/fixtures/profile.json
+!data/fixtures/rag_sample_opportunities.json
+!data/fixtures/scenario.json
+!data/manifests/source_opportunity_map.json
+!data/manifests/source_verification_worksheet.csv
+!data/manifests/sources_manifest.csv
+!data/osm_kandy_bakery.csv
+!data/osm_kandy_bakery.meta.json
+!data/osm_kandy_grocery.csv
+!data/osm_kandy_grocery.meta.json
+!data/osm_kandy_tailoring.csv
+!data/osm_kandy_tailoring.meta.json
