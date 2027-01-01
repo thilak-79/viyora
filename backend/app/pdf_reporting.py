@@ -7,6 +7,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.pdfbase.pdfmetrics import getFont
 from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, Spacer, TableStyle
 
 from app.reporting import report_body
@@ -43,10 +44,29 @@ STYLES = {
 }
 
 
+# PDF text extraction often yields joined letters that Helvetica does not contain.
+LIGATURES = str.maketrans({"\ufb00": "ff", "\ufb01": "fi", "\ufb02": "fl", "\ufb03": "ffi", "\ufb04": "ffl"})
+
+
+def _displayable(text):
+    """False when ReportLab would print a black box, for example for Sinhala or Tamil."""
+    font = getFont("Helvetica")
+    for char in set(text):
+        for candidate in (font, *font.substitutionFonts):
+            try:
+                char.encode(candidate.encName)
+                break
+            except UnicodeError:
+                continue
+        else:
+            return False
+    return True
+
+
 def _paragraph(element, style):
     # Only escaped text reaches ReportLab's paragraph parser. Source URLs remain
     # visible for verification, but do not become active links in the PDF.
-    return Paragraph(escape("".join(element.itertext())), STYLES[style])
+    return Paragraph(escape("".join(element.itertext()).translate(LIGATURES)), STYLES[style])
 
 
 def _blocks(element, width):
@@ -96,6 +116,9 @@ def render_pdf(
     # markup. The same sections are rendered into the HTML and PDF responses.
     body = ElementTree.fromstring("<body>" + report_body(profile, result, advanced_finance) + "</body>")
     story = [block for element in body for block in _blocks(element, doc.width - 12)]
+    if not _displayable("".join(body.itertext()).translate(LIGATURES)):
+        story.insert(1, Paragraph("Some characters in this report cannot be displayed in this PDF and appear "
+                                  "as black boxes. Open the HTML report for the exact text.", STYLES["warning"]))
 
     def footer(canvas, document):
         canvas.saveState()

@@ -90,11 +90,17 @@ def build_graph(settings: Settings, services: Services):
                 raise ValueError("Too many opportunities; max 50")
             if len({x.opportunity_id for x in candidates}) != len(candidates):
                 raise ValueError("Duplicate opportunity ID")
+            if not candidates:
+                return update(state, "discover", opportunities=[], warnings=[*state.get("warnings", []),
+                    "Discovery finished but found no matching opportunities in the indexed sources. "
+                    "This does not mean that none exist."])
             return update(state, "discover", opportunities=candidates)
-        except Exception:
-            logger.warning("Discovery failed", exc_info=False)
-            return failure(state, "discover", "Discovery unavailable. No opportunities invented.",
-                           opportunities=[])
+        except Exception as exc:
+            logger.warning("Discovery failed: %s", type(exc).__name__)
+            explain = getattr(services, "explain_discovery_failure", lambda error: None)
+            reason = explain(exc)
+            message = f"Discovery unavailable: {reason}" if reason else "Discovery unavailable."
+            return failure(state, "discover", f"{message} No opportunities invented.", opportunities=[])
 
     def evidence_gate(state: GraphState):
         warnings = list(state.get("warnings", []))

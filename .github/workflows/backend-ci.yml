@@ -8,9 +8,13 @@ on:
 jobs:
   backend-tests:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: [pg16, pg17]  # local Compose version, hosted version
     services:
       db:
-        image: pgvector/pgvector:pg16
+        image: pgvector/pgvector:${{ matrix.postgres }}
         env:
           POSTGRES_USER: viyora
           POSTGRES_PASSWORD: ci_test_only
@@ -48,6 +52,54 @@ jobs:
           python -m scripts.rag_corpus
           python ../evaluation/module3_eval_harness.py
       - run: pytest -q
+      - name: Rehearse 0003 with existing rows, pgvector in its own schema and RLS
+        env:
+          PSQL: psql -v ON_ERROR_STOP=1 postgresql://viyora:ci_test_only@127.0.0.1:5432
+          DATABASE_URL: postgresql+psycopg://viyora:ci_test_only@127.0.0.1:5432/viyora_restore_test
+          REHEARSAL_DATABASE_URL: postgresql+psycopg://viyora:ci_test_only@127.0.0.1:5432/viyora_restore_test
+        run: |
+          $PSQL/postgres -c "CREATE DATABASE viyora_restore_test"
+          $PSQL/viyora_restore_test -c "CREATE SCHEMA extensions" -c "CREATE EXTENSION vector SCHEMA extensions" \
+            -c 'ALTER DATABASE viyora_restore_test SET search_path = "$user", public, extensions'
+          alembic upgrade 0002_shared_sources
+          $PSQL/viyora_restore_test -f tests/fixtures/rehearsal_source.sql
+          $PSQL/viyora_restore_test -f scripts/readonly_target_check.sql
+          python -m scripts.rehearse_migration
+
+  hosted-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f backend/Dockerfile -t viyora-api .
+      - name: Image has its data files and no tests or settings
+        run: |
+          docker run --rm viyora-api python -c "from types import SimpleNamespace as S; from app.deployment import verify_hosted_demo; verify_hosted_demo(S(data_mode='demo'))"
+          docker run --rm viyora-api sh -c "test ! -e tests && test ! -e .env && test ! -e ../.env"
+      - name: Image refuses to start without a passing preflight
+        run: |
+          if docker run --rm viyora-api > out.txt; then exit 1; fi
+          grep "FAIL: Deployment preflight" out.txt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r backend/requirements-dev.txt
+      # Synthetic settings, one-day certificates and a disposable PostgreSQL 17. The app has no internet access.
+      - name: Start the default image over verified TLS, and prove what it refuses
+        working-directory: backend
+        env:
+          RUN_CONTAINER_TESTS: "1"
+        run: python -m pytest -v -rs tests/test_hosted_image.py
+      - name: Remove test containers even if the tests were killed
+        if: always()
+        run: |
+          docker ps -aq --filter label=viyora-hosted-test | xargs -r docker rm -f -v
+          docker network ls -q --filter label=viyora-hosted-test | xargs -r docker network rm
+          rm -rf /tmp/viyora-hosted-*
 
   frontend-regressions:
     runs-on: ubuntu-latest
