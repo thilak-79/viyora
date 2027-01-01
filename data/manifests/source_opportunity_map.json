@@ -1,0 +1,127 @@
+{
+  "version": "1.0",
+  "opportunities": [
+    {
+      "opportunity_id": "opp_ln_peoples_smed",
+      "type": "loan",
+      "source_ids": ["ln_001"],
+      "completeness": "complete_text",
+      "ocr_required": false,
+      "notes": "People's Bank SMED Scheme (matched via current wp-content SHA-256)."
+    },
+    {
+      "opportunity_id": "opp_ln_peoples_power",
+      "type": "loan",
+      "source_ids": ["ln_002"],
+      "completeness": "complete_text",
+      "ocr_required": false,
+      "notes": "People's Bank People's Power Loan Scheme."
+    },
+    {
+      "opportunity_id": "opp_ln_peoples_business_power",
+      "type": "loan",
+      "source_ids": ["ln_003"],
+      "completeness": "complete_text",
+      "ocr_required": false,
+      "notes": "People's Bank Business Power SME Loan."
+    },
+    {
+      "opportunity_id": "opp_ln_peoples_spark",
+      "type": "loan",
+      "source_ids": ["ln_004"],
+      "completeness": "complete_text",
+      "ocr_required": false,
+      "notes": "People's Bank SPARK Loan Scheme."
+    },
+    {
+      "opportunity_id": "opp_ln_peoples_green_power",
+      "type": "loan",
+      "source_ids": ["ln_005"],
+      "completeness": "complete_text",
+      "ocr_required": false,
+      "notes": "People's Bank Green Power Loan Scheme."
+    },
+    {
+      "opportunity_id": "opp_ln_boc_sustainable_energy",
+      "type": "loan",
+      "source_ids": ["ln_006"],
+      "completeness": "html_minor_nav_noise",
+      "ocr_required": false,
+      "notes": "Bank of Ceylon Special Loan Scheme for Sustainable Energy and Eco-Friendly Products."
+    },
+    {
+      "opportunity_id": "opp_ln_peoples_solar_power",
+      "type": "loan",
+      "source_ids": ["ln_007"],
+      "completeness": "complete_text",
+      "ocr_required": false,
+      "notes": "People's Bank Solar Power Loan Scheme."
+    },
+    {
+      "opportunity_id": "opp_ln_peoples_vanitha_saviya",
+      "type": "loan",
+      "source_ids": ["ln_008"],
+      "completeness": "complete_text",
+      "ocr_required": false,
+      "notes": "People's Bank Vanitha Saviya Loan Scheme."
+    },
+    {
+      "opportunity_id": "opp_tn_moh_phno_rfp",
+      "type": "tender",
+      "source_ids": ["tn_002"],
+      "completeness": "complete_text",
+      "ocr_required": false,
+      "notes": "Ministry of Health RFP for Family Counselling Training for PHNOs."
+    },
+    {
+      "opportunity_id": "opp_tn_sltda_tourism_awards_2027",
+      "type": "tender",
+      "source_ids": ["tn_003", "tn_006"],
+      "completeness": "complete_text",
+      "ocr_required": false,
+      "notes": "Grouped IFB (tn_003) and Bidding Document (tn_006) for Contract SLTDA/R&IR/S/NS/Tourism Awards Consultant/2026/46; tn_006 has 17 content pages, 2 text-only dividers (p.9, 20), and 7 blank verso pages (0 scanned images)."
+    },
+    {
+      "opportunity_id": "opp_tn_sltda_tourist_surveys",
+      "type": "tender",
+      "source_ids": ["tn_004"],
+      "completeness": "ifb_only_paid_bidding_doc",
+      "ocr_required": false,
+      "notes": "SLTDA Inbound/Outbound Tourist Surveys IFB (Contract SLTDA/R&IR/S/NCB/ IO -Surveys/2026/49). Full bidding document requires LKR 3,500 fee; additional eligibility criteria may exist."
+    },
+    {
+      "opportunity_id": "opp_tn_sltda_nhr_janitorial",
+      "type": "tender",
+      "source_ids": ["tn_007", "tn_010"],
+      "completeness": "complete_text",
+      "ocr_required": false,
+      "notes": "SLTDA NHR Janitorial Services (Contract SLTDA/RMD/S/NS/Janitorial _Resorts/2026/69). Both tn_007 (IFB) and tn_010 (47-page Bidding Document) verified closed (2026-09-15T14:00:00+05:30); overlapping requirements deduplicated."
+    },
+    {
+      "opportunity_id": "opp_tn_sltda_yala_access_road",
+      "type": "tender",
+      "source_ids": ["tn_008"],
+      "completeness": "complete_eligibility_text_plus_drawings",
+      "ocr_required": false,
+      "image_pages": [66, 67],
+      "notes": "SLTDA Yala Access Road NCB Bidding Document verified closed (2025-12-23T14:00:00+05:30). Pages 66-67 visually inspected: satellite map & CAD drawings (OCR not needed for eligibility)."
+    }
+  ],
+  "excluded_sources": [
+    {
+      "source_id": "tn_001",
+      "reason": "OCR_REQUIRED",
+      "notes": "All 48 pages are image-only scans; excluded from extraction until OCR is performed."
+    },
+    {
+      "source_id": "tn_005",
+      "reason": "INDEX_ONLY",
+      "notes": "Bank of Ceylon tender notices portal index page; not a standalone tender."
+    },
+    {
+      "source_id": "tn_009",
+      "reason": "OCR_REQUIRED",
+      "notes": "April 2026 Ministry of Health PDF693-compressed.pdf (77/77 scanned pages, 10641435 bytes); potentially related to tn_002; excluded until OCR confirms reference and deadline."
+    }
+  ]
+}

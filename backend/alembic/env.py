@@ -13,7 +13,12 @@ if context.is_offline_mode():
 else:
     engine = create_engine(url)
     with engine.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
+        def include_object(obj, name, type_, reflected, compare_to):
+            return not (connection.dialect.name == "sqlite" and type_ == "index"
+                        and obj.info.get("postgresql_only"))
+
+        context.configure(connection=connection, target_metadata=target_metadata,
+                          compare_type=True, include_object=include_object)
         with context.begin_transaction():
             context.run_migrations()
     engine.dispose()

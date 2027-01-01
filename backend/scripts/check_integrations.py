@@ -31,5 +31,6 @@ print(f"\nAvailable services: {ready}/{len(services)}")
 
 if ready != len(services):
     print("Keep DATA_MODE=demo.")
+    raise SystemExit(1)
 else:
     print("All service interfaces are available.")
