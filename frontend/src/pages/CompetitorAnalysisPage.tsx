@@ -137,7 +137,13 @@ export function CompetitorAnalysisPage() {
               Competitor Analysis
             </h2>
             <Badge variant="outline" className="text-xs">
-              {dataSourceMode === 'mock' ? 'Mock Data' : 'Live Assessment'}
+              {dataSourceMode === 'mock'
+                ? 'Mock Data'
+                : assessment.data?.data_mode === 'demo'
+                  ? 'Demo Data'
+                  : assessment.data?.data_mode === 'live'
+                    ? 'Live Data'
+                    : 'Awaiting assessment'}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -239,7 +245,11 @@ export function CompetitorAnalysisPage() {
             <CardDescription>{filtered.length} peers shown</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {filtered.length === 0 ? (
+            {sourceList.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No competitor data available for this assessment.
+              </p>
+            ) : filtered.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No competitors match the current filter.
               </p>

@@ -1,16 +1,19 @@
 import '@testing-library/jest-dom/vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AssessmentStateNotice } from '@/components/AssessmentStateNotice'
+import { OpportunityDiscoveryView } from '@/components/OpportunityDiscoveryView'
 import { ProfileProvider } from '@/context/ProfileContext'
 import { apiClient, getOrCreateSessionId } from '@/lib/api'
 import { formatDocumentLabel, formatEligibilityStatus, formatOpportunityState } from '@/lib/labels'
+import { CompetitorAnalysisPage } from '@/pages/CompetitorAnalysisPage'
 import { EligibilityAssessmentPage } from '@/pages/EligibilityAssessmentPage'
 import { FinancingDiscoveryPage } from '@/pages/FinancingDiscoveryPage'
 import { FinancialAnalysisPage } from '@/pages/FinancialAnalysisPage'
 import { ReportsPage } from '@/pages/ReportsPage'
+import { RoadmapPage } from '@/pages/RoadmapPage'
 import { EMPTY_PROFILE_INPUT } from '@/types/profile'
 
 afterEach(() => {
@@ -170,5 +173,111 @@ describe('Viyora Frontend Core', () => {
   it('shows empty state in EligibilityAssessmentPage when no runId exists in API mode', () => {
     renderWithProviders(<EligibilityAssessmentPage />)
     expect(screen.getByText(/No active assessment yet/i)).toBeInTheDocument()
+  })
+
+  it('shows accurate data-source badges in CompetitorAnalysisPage without claiming Live Data prematurely', async () => {
+    window.localStorage.setItem('viyora_run_id', '00000000-0000-4000-8000-000000000077')
+    vi.spyOn(apiClient, 'getAssessment').mockResolvedValue({
+      run_id: '00000000-0000-4000-8000-000000000077',
+      profile_id: 'p1',
+      state: 'completed',
+      data_mode: 'demo',
+      results: [],
+      opportunities: [],
+      financial_scenarios: [],
+      readiness: [],
+      competitors: [],
+      warnings: [],
+      trace: [],
+      planner: null,
+      created_at: '2026-12-22T00:00:00Z',
+      updated_at: '2026-12-22T00:00:00Z',
+      disclaimer: 'Preliminary',
+    })
+
+    renderWithProviders(<CompetitorAnalysisPage />)
+    expect(await screen.findByText('Demo Data')).toBeInTheDocument()
+    expect(screen.queryByText('Live Data')).not.toBeInTheDocument()
+    expect(screen.queryByText('Live Assessment')).not.toBeInTheDocument()
+    window.localStorage.removeItem('viyora_run_id')
+  })
+
+  it('displays Not available for missing opportunity fields and preserves zero amounts', () => {
+    renderWithProviders(
+      <OpportunityDiscoveryView
+        title="Financing Discovery"
+        description="Test opportunities"
+        opportunities={[
+          {
+            opportunity_id: 'opp-null-amt',
+            type: 'loan',
+            title: 'Null Amount Opportunity',
+            provider: 'Provider A',
+            state: 'active',
+            deadline_at: '2028-01-01T00:00:00Z',
+            amount_lkr: null,
+            match_reason: 'Test',
+            eligibility_status: 'potentially_eligible',
+            is_demo: true,
+            evidence: [],
+            requirements: [],
+          },
+          {
+            opportunity_id: 'opp-zero-amt',
+            type: 'loan',
+            title: 'Zero Amount Opportunity',
+            provider: 'Provider B',
+            state: 'active',
+            deadline_at: '2028-01-01T00:00:00Z',
+            amount_lkr: 0,
+            match_reason: 'Test',
+            eligibility_status: 'potentially_eligible',
+            is_demo: true,
+            evidence: [],
+            requirements: [],
+          },
+        ]}
+      />,
+    )
+
+    const nullCard = screen.getByText('Null Amount Opportunity').closest('[data-slot="card"]') as HTMLElement
+    expect(within(nullCard).getByText('Not available')).toBeInTheDocument()
+
+    const zeroCard = screen.getByText('Zero Amount Opportunity').closest('[data-slot="card"]') as HTMLElement
+    expect(within(zeroCard).getByText('LKR 0')).toBeInTheDocument()
+  })
+
+  it('renders readable document labels in RoadmapPage for supplier_registration', async () => {
+    window.localStorage.setItem('viyora_run_id', '00000000-0000-4000-8000-000000000088')
+    vi.spyOn(apiClient, 'getAssessment').mockResolvedValue({
+      run_id: '00000000-0000-4000-8000-000000000088',
+      profile_id: 'p1',
+      state: 'completed',
+      data_mode: 'demo',
+      results: [
+        {
+          opportunity_id: 'tnd-1',
+          status: 'insufficient_information',
+          checks: [],
+          missing_documents: ['supplier_registration'],
+          warnings: [],
+        },
+      ],
+      opportunities: [],
+      financial_scenarios: [],
+      readiness: [],
+      competitors: [],
+      warnings: [],
+      trace: [],
+      planner: null,
+      created_at: '2026-12-22T00:00:00Z',
+      updated_at: '2026-12-22T00:00:00Z',
+      disclaimer: 'Preliminary',
+    })
+
+    renderWithProviders(<RoadmapPage />)
+    expect(await screen.findByText('Provide Supplier Registration')).toBeInTheDocument()
+    expect(screen.queryByText('Provide supplier_registration')).not.toBeInTheDocument()
+    window.localStorage.removeItem('viyora_run_id')
   })
 })

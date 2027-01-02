@@ -319,10 +319,14 @@ export function DashboardPage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Assessment Status</CardDescription>
-            <CardTitle className="text-2xl flex items-center gap-2">
+            <CardTitle className="text-2xl flex items-center gap-2 capitalize">
               {liveData ? liveData.state : profile ? 'Ready' : 'Pending'}
               <Badge variant={liveData || profile ? 'default' : 'secondary'} className="text-xs font-normal">
-                {liveData ? `Live (${liveData.data_mode})` : MOCK_ASSESSMENT.lastRunAt}
+                {liveData
+                  ? liveData.data_mode === 'demo'
+                    ? 'Demo Data'
+                    : 'Live Data'
+                  : MOCK_ASSESSMENT.lastRunAt}
               </Badge>
             </CardTitle>
           </CardHeader>
@@ -387,7 +391,7 @@ export function DashboardPage() {
               <div>
                 <CardTitle className="text-base">Eligibility Summary</CardTitle>
                 <CardDescription>
-                  Mock rule-check status across discovered financing &amp; tender opportunities
+                  Preliminary eligibility checks for financing and tender opportunities.
                 </CardDescription>
               </div>
               <Link

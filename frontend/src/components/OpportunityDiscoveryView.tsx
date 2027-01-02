@@ -41,10 +41,23 @@ interface OpportunityDiscoveryViewProps {
 }
 
 function formatDeadline(iso: string | null): string {
-  if (!iso) return 'Not specified'
+  if (!iso) return 'Not available'
   const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return 'Not specified'
+  if (Number.isNaN(date.getTime())) return 'Not available'
   return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+}
+
+function isExpiredDeadline(iso: string | null): boolean {
+  if (!iso) return false
+  const ms = new Date(iso).getTime()
+  return !Number.isNaN(ms) && ms < Date.now()
+}
+
+function getEffectiveState(item: DiscoveryOpportunity): OpportunityState {
+  if (item.ranking_exclusion === 'expired' || isExpiredDeadline(item.deadline_at)) {
+    return 'closed'
+  }
+  return item.state
 }
 
 function stateBadgeVariant(state: OpportunityState): 'default' | 'secondary' | 'outline' {
@@ -84,7 +97,8 @@ export function OpportunityDiscoveryView({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
     const list = opportunities.filter((item) => {
-      if (stateFilter !== 'all' && item.state !== stateFilter) return false
+      const effectiveState = getEffectiveState(item)
+      if (stateFilter !== 'all' && effectiveState !== stateFilter) return false
       if (eligibilityFilter !== 'all' && item.eligibility_status !== eligibilityFilter) return false
       if (q) {
         const haystack = `${item.title} ${item.provider} ${item.match_reason}`.toLowerCase()
@@ -251,8 +265,8 @@ export function OpportunityDiscoveryView({
                       <Badge variant="secondary" className="mt-1">Not ranked: {item.ranking_exclusion}</Badge>
                     )}
                   </div>
-                  <Badge variant={stateBadgeVariant(item.state)} className="shrink-0">
-                    {formatOpportunityState(item.state)}
+                  <Badge variant={stateBadgeVariant(getEffectiveState(item))} className="shrink-0">
+                    {formatOpportunityState(getEffectiveState(item))}
                   </Badge>
                 </div>
               </CardHeader>
@@ -288,7 +302,7 @@ export function OpportunityDiscoveryView({
                     <span className="font-semibold text-foreground tabular-nums">
                       {item.amount_lkr !== null
                         ? `LKR ${item.amount_lkr.toLocaleString()}`
-                        : 'Not specified'}
+                        : 'Not available'}
                     </span>
                   </div>
                   <div>
@@ -335,14 +349,11 @@ export function OpportunityDiscoveryView({
             <>
               <DialogHeader>
                 <div className="flex items-center gap-2">
-                  <Badge variant={stateBadgeVariant(selected.state)} className="capitalize">
-                    {selected.state}
+                  <Badge variant={stateBadgeVariant(getEffectiveState(selected))}>
+                    {formatOpportunityState(getEffectiveState(selected))}
                   </Badge>
-                  <Badge
-                    variant={eligibilityBadgeVariant(selected.eligibility_status)}
-                    className="capitalize"
-                  >
-                    {selected.eligibility_status.replace(/_/g, ' ')}
+                  <Badge variant={eligibilityBadgeVariant(selected.eligibility_status)}>
+                    {formatEligibilityStatus(selected.eligibility_status)}
                   </Badge>
                 </div>
                 <DialogTitle className="pt-1">{selected.title}</DialogTitle>

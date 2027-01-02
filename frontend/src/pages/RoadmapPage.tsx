@@ -7,6 +7,7 @@ import { buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useProfile } from '@/context/ProfileContext'
 import { useAssessmentQuery } from '@/hooks/useAssessment'
+import { formatDocumentLabel } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 
 interface RoadmapStepItem {
@@ -98,7 +99,7 @@ export function RoadmapPage() {
           ).map((doc) => ({
             id: `doc:${doc}`,
             milestone: 'Missing Document',
-            title: `Provide ${doc}`,
+            title: `Provide ${formatDocumentLabel(doc)}`,
             priority: 'High' as const,
             detail: 'Required to resolve eligibility criteria.',
           })),
