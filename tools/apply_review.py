@@ -16,10 +16,14 @@ def apply(view, gold, reviewer):
     applied, errors = 0, []
     for v in view:
         agree = (v.get("agree (y/n)") or "").strip().lower()
-        if not agree:
-            continue
-        row = by_id.get(v["case_id"])
         fixed = (v.get("correct_status") or "").strip().lower()
+        row = by_id.get(v["case_id"])
+        if not agree:
+            if not fixed:
+                continue
+            if row is not None and fixed in STATUSES:  # blind sheet: compare with the draft
+                agree = "y" if fixed == row["expected_status"] else "n"
+                fixed = "" if agree == "y" else fixed
         comment = (v.get("comment") or "").strip()
         if row is None:
             errors.append(f"{v['case_id']}: not in gold_cases.csv")

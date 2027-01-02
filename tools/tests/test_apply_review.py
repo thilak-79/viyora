@@ -24,3 +24,11 @@ def test_agree_correct_and_blank():
 def test_bad_rows_are_reported():
     applied, errors = apply([view("a", "n"), view("b", "maybe"), view("z", "y")], gold(), "R")
     assert applied == 0 and len(errors) == 3
+
+
+def test_blind_sheet_compares_with_draft():
+    g = gold()
+    applied, errors = apply([view("a", "", "insufficient_information"), view("b", "", "potentially_eligible")], g, "R")
+    assert (applied, errors) == (2, [])
+    assert g[0]["expected_status"] == "insufficient_information" and "correction" not in g[0]["notes"]
+    assert g[1]["expected_status"] == "potentially_eligible" and "correction" in g[1]["notes"]
