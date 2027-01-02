@@ -110,7 +110,7 @@ export function BusinessReadinessPage() {
               Compliance and documentation readiness from your latest assessment.
             </p>
           </div>
-          <Badge variant="default" className="w-fit tabular-nums">
+          <Badge variant={steps.length === 0 ? 'outline' : 'default'} className="w-fit tabular-nums">
             {steps.length === 0
               ? 'Not assessed'
               : `${completedCount} / ${steps.length} Completed (${pct}%)`}
