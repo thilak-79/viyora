@@ -42,6 +42,59 @@ interface MockEvidence {
   retrieved_at: string
   section: string | null
 }
+const ruleLabels = new Map([
+  ['demo_loan_r1', 'Business Registration'],
+  ['demo_loan_r2', 'Business Plan'],
+  ['demo_tender_r1', 'Business Registration'],
+  ['demo_tender_r2', 'Supplier Registration'],
+])
+
+const documentLabels = new Map([
+  ['business_registration', 'Business Registration'],
+  ['business_plan', 'Business Plan'],
+  ['supplier_registration', 'Supplier Registration'],
+])
+
+function formatCheckValue(value: unknown): string | null {
+  if (value == null) return null
+
+  if (typeof value === 'boolean') {
+    return value ? 'Yes' : 'No'
+  }
+
+  if (Array.isArray(value)) {
+    if (!value.length) return 'None'
+    return value
+      .map(v => formatCheckValue(v) ?? 'Unknown')
+      .join(', ')
+  }
+
+  if (typeof value === 'string') {
+    return documentLabels.get(value) ?? value
+  }
+
+  return String(value)
+}
+
+const demoSourceLabels = new Map([
+  ['demo_loan_source', 'SME Loan Guidelines (Demo)'],
+  ['demo_tender_source', 'Supplier Tender Guidelines (Demo)'],
+])
+
+function formatDemoReason(
+  ruleId: string,
+  status: string,
+  reason: string,
+): string {
+  if (!reason.startsWith('Synthetic check:')) return reason
+
+  const label = ruleLabels.get(ruleId)
+  if (!label) return reason
+
+  if (status === 'pass') return `${label} requirement met.`
+  if (status === 'fail') return `${label} requirement not met.`
+  return reason
+}
 
 interface MockRuleCheck {
   rule_id: string
@@ -216,11 +269,13 @@ export function EligibilityAssessmentPage() {
             status: res.status,
             checks: res.checks.map((c) => ({
               rule_id: c.rule_id,
-              label: c.rule_id,
+              label: ruleLabels.get(c.rule_id) ?? c.rule_id,
               status: c.status,
-              reason: c.reason,
-              actual: c.actual !== null && c.actual !== undefined ? String(c.actual) : null,
-              expected: c.expected !== null && c.expected !== undefined ? String(c.expected) : '—',
+              reason: liveAssessment.data?.data_mode === 'demo'
+                ? formatDemoReason(c.rule_id, c.status, c.reason)
+                : c.reason,
+              actual: formatCheckValue(c.actual),
+              expected: formatCheckValue(c.expected) ?? '—',
               evidence_ids: c.evidence_ids,
             })),
             missing_documents: res.missing_documents,
@@ -228,7 +283,7 @@ export function EligibilityAssessmentPage() {
             evidence: (opp?.evidence ?? []).map((ev) => ({
               evidence_id: ev.evidence_id,
               source_id: ev.source_id,
-              document_title: ev.section ?? ev.source_id,
+              document_title: demoSourceLabels.get(ev.source_id) ?? ev.section ?? ev.source_id,
               source_url: ev.source_url,
               page: ev.page,
               quote: ev.quote,
@@ -291,7 +346,13 @@ export function EligibilityAssessmentPage() {
               Eligibility Assessment
             </h2>
             <Badge variant="outline" className="text-xs">
-              Mock Data
+              {dataSourceMode === 'mock'
+                ? 'Mock Data'
+                : liveAssessment.data?.data_mode === 'demo'
+                  ? 'Demo Data'
+                  : liveAssessment.data?.data_mode === 'live'
+                    ? 'Live Data'
+                    : 'API Data'}
             </Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -299,18 +360,22 @@ export function EligibilityAssessmentPage() {
           </p>
         </div>
 
-        <div className="w-full sm:w-72">
+        <div className="w-full min-w-0 sm:w-80 sm:shrink-0">
           <Select
             value={assessment.opportunity_id}
             onValueChange={(val) => val && setSelectedId(val)}
           >
-            <SelectTrigger>
-              <SelectValue placeholder="Select opportunity" />
+            <SelectTrigger className="w-full min-w-0">
+              <SelectValue className="min-w-0" placeholder="Select opportunity">
+                <span className="truncate">{assessment.opportunity_title}</span>
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {MOCK_ASSESSMENTS.map((item) => (
+              {items.map((item) => (
                 <SelectItem key={item.opportunity_id} value={item.opportunity_id}>
-                  {item.opportunity_title}
+                  <span className="whitespace-normal break-words">
+                    {item.opportunity_title}
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -409,7 +474,7 @@ export function EligibilityAssessmentPage() {
                 ) : (
                   <ul className="list-disc pl-5 space-y-1.5 text-sm text-foreground">
                     {assessment.missing_documents.map((doc) => (
-                      <li key={doc}>{doc}</li>
+                      <li key={doc}>{documentLabels.get(doc) ?? doc}</li>
                     ))}
                   </ul>
                 )}
