@@ -16,8 +16,8 @@
   "retrieved_at": "2026-12-22",
   "source_id": "rs_007",
   "locator": "Business Name Registration, list of documents",
-  "verified": false,
-  "review_note": "AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+  "verified": true,
+  "review_note": "Checked with AI assistance on 2027-01-02 against the saved source, at the module owner's request."
  },
  {
   "step_id": "lic_01",
@@ -76,9 +76,9 @@
   "source_url": "https://faolex.fao.org/docs/pdf/srl195987.pdf",
   "retrieved_at": "2026-12-22",
   "source_id": "rs_002",
-  "locator": "Regulations 2, 10, 18; Schedule II F",
-  "verified": false,
-  "review_note": "Regulation 22 exempts certain certified premises. Check for later amendments. Bakery fee is not listed by name in Schedule V. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+  "locator": "Regulations 2, 10, 18, 22; Schedule II F",
+  "verified": true,
+  "review_note": "Checked with AI assistance on 2027-01-02 against the saved source, at the module owner's request. No later amendment found in one search."
  },
  {
   "step_id": "food_02",
@@ -93,12 +93,12 @@
   "retrieved_at": "2026-12-22",
   "source_id": "rs_003",
   "locator": "Regulations 11 and 12(1) (PDF page 5)",
-  "verified": false,
-  "review_note": "Check for later amendments. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+  "verified": true,
+  "review_note": "Checked with AI assistance on 2027-01-02 against the saved source, at the module owner's request. No later amendment found in one search."
  },
  {
   "step_id": "food_03",
-  "action": "If your shop serves ready-to-eat food as a supermarket, or is a food store, check whether the premises must be registered with the Food Authority.",
+  "action": "If you run a supermarket serving ready-to-eat or prepared food, or a food store (a warehouse for temporarily keeping food), register the premises with the Food Authority. Premises with a valid ISO 22000 (or higher) certification are exempt.",
   "applies_if": {
    "sector": [
     "grocery"
@@ -108,9 +108,9 @@
   "source_url": "https://faolex.fao.org/docs/pdf/srl195987.pdf",
   "retrieved_at": "2026-12-22",
   "source_id": "rs_002",
-  "locator": "Regulation 2; Schedule II H, I",
-  "verified": false,
-  "review_note": "Added 2026-12-25 from saved copy; human check pending. Exemption in regulation 22 applies."
+  "locator": "Regulations 2, 22, 23; Schedule II H, I",
+  "verified": true,
+  "review_note": "Checked with AI assistance on 2027-01-02 against the saved source, at the module owner's request. No later amendment found in one search."
  },
  {
   "step_id": "env_01",
@@ -126,6 +126,6 @@
   "source_id": "rs_008",
   "locator": "Gazette 2264/18: B item 23, C item 16, D item 15",
   "verified": false,
-  "review_note": "Issuing bodies are from rs_005. BOI-registered businesses apply through the BOI. AI pre-check 2026-12-25 against saved copy: text matches source; human sign-off pending."
+  "review_note": "Text matches Gazette 2264/18 (checked 2027-01-02). Kept unverified: National Environmental (Amendment) Act No. 15 of 2026 has not been checked for its effect."
  }
 ]

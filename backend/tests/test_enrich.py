@@ -19,8 +19,8 @@ def test_competitors_sorted_and_sourced():
 def test_only_verified_steps_are_confirmed():
     r = enrich(PROFILE, fetch=fake_fetch)
     states = {s.step_id: s.state for s in r.readiness}
-    assert states.pop("tax_01") == "confirmed"
-    assert states and set(states.values()) == {"needs_review"}
+    checked = {"tax_01", "reg_01", "food_01", "food_02", "food_03"}
+    assert all((state == "confirmed") == (step in checked) for step, state in states.items())
 
 
 def test_fetch_failure_is_graceful():

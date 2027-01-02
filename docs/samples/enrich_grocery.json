@@ -3,7 +3,7 @@
     {
       "step_id": "reg_01",
       "action": "If trading as a sole proprietorship or a partnership of 2-20, register the business name. New certificates are issued by the Divisional Secretariat where the business is located. Documents include a request letter, Grama Niladhari report certified by the Divisional Secretary, trade licence or council payment receipt, NIC copies, land ownership details and a photo of the site and nameplate. A residence certificate is also needed if you live in another division, plus any approvals your business type requires.",
-      "state": "needs_review",
+      "state": "confirmed",
       "source_url": "https://www.tourism.cp.gov.lk/en/tourism-business-registration",
       "retrieved_at": "2026-12-22T00:00:00+05:30"
     },
@@ -30,8 +30,8 @@
     },
     {
       "step_id": "food_03",
-      "action": "If your shop serves ready-to-eat food as a supermarket, or is a food store, check whether the premises must be registered with the Food Authority.",
-      "state": "needs_review",
+      "action": "If you run a supermarket serving ready-to-eat or prepared food, or a food store (a warehouse for temporarily keeping food), register the premises with the Food Authority. Premises with a valid ISO 22000 (or higher) certification are exempt.",
+      "state": "confirmed",
       "source_url": "https://faolex.fao.org/docs/pdf/srl195987.pdf",
       "retrieved_at": "2026-12-22T00:00:00+05:30"
     }
