@@ -9,6 +9,7 @@ import {
 
 import type { ProfileInput } from '@/types/profile'
 import { apiClient } from '@/lib/api'
+import { profileStorageKeys } from '@/lib/auth-session'
 
 export type DataSourceMode = 'api' | 'mock'
 
@@ -26,18 +27,19 @@ interface ProfileContextValue {
 
 const ProfileContext = createContext<ProfileContextValue | undefined>(undefined)
 
-export function ProfileProvider({ children }: { children: ReactNode }) {
+export function ProfileProvider({ children, userId }: { children: ReactNode; userId?: string }) {
+  const keys = profileStorageKeys(userId)
   const [profile, setProfileState] = useState<ProfileInput | null>(null)
   const [profileId, setProfileIdState] = useState<string | null>(() => {
     try {
-      return window.localStorage.getItem('viyora_profile_id')
+      return window.localStorage.getItem(keys.profileId)
     } catch {
       return null
     }
   })
   const [runId, setRunIdState] = useState<string | null>(() => {
     try {
-      return window.localStorage.getItem('viyora_run_id')
+      return window.localStorage.getItem(keys.runId)
     } catch {
       return null
     }
@@ -83,8 +85,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const setProfileId = (id: string | null) => {
     setProfileIdState(id)
     try {
-      if (id) window.localStorage.setItem('viyora_profile_id', id)
-      else window.localStorage.removeItem('viyora_profile_id')
+      if (id) window.localStorage.setItem(keys.profileId, id)
+      else window.localStorage.removeItem(keys.profileId)
     } catch {
       // ignore storage errors
     }
@@ -93,8 +95,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const setRunId = (id: string | null) => {
     setRunIdState(id)
     try {
-      if (id) window.localStorage.setItem('viyora_run_id', id)
-      else window.localStorage.removeItem('viyora_run_id')
+      if (id) window.localStorage.setItem(keys.runId, id)
+      else window.localStorage.removeItem(keys.runId)
     } catch {
       // ignore storage errors
     }

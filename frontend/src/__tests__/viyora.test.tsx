@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AssessmentStateNotice } from '@/components/AssessmentStateNotice'
 import { ProfileProvider } from '@/context/ProfileContext'
-import { apiClient, getOrCreateSessionId } from '@/lib/api'
+import { getOrCreateSessionId } from '@/lib/api'
 import { formatEligibilityStatus, formatOpportunityState } from '@/lib/labels'
 import { FinancingDiscoveryPage } from '@/pages/FinancingDiscoveryPage'
 import { ReportsPage } from '@/pages/ReportsPage'
@@ -14,6 +14,9 @@ import { EMPTY_PROFILE_INPUT } from '@/types/profile'
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+  vi.resetModules()
 })
 
 function renderWithProviders(ui: React.ReactElement) {
@@ -36,6 +39,9 @@ describe('Viyora Frontend Core', () => {
   })
 
   it('attaches X-Viyora-Session to protected API requests', async () => {
+    vi.stubEnv('VITE_AUTH_MODE', 'session')
+    vi.resetModules()
+    const { apiClient } = await import('@/lib/api')
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => ({ status: 'ok', database: 'ready' }),

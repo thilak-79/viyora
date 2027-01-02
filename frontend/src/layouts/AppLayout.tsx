@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Menu, X } from 'lucide-react'
 import { SidebarNav } from '@/components/SidebarNav'
+import { AccountControl } from '@/components/AccountControl'
+import { authMode } from '@/lib/auth-session'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -108,9 +110,15 @@ export function AppLayout() {
             </h1>
           </div>
 
-          <Badge variant="outline" className="shrink-0 text-xs font-medium">
-            Fintech Workspace
-          </Badge>
+          <div className="flex shrink-0 items-center gap-2">
+            <Badge variant="outline" className={cn(
+              'shrink-0 text-xs font-medium',
+              authMode === 'supabase' && 'hidden md:inline-flex',
+            )}>
+              Fintech Workspace
+            </Badge>
+            {authMode === 'supabase' && <AccountControl />}
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">

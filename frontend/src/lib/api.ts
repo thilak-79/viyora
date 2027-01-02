@@ -11,6 +11,7 @@ import type {
   ProfilePatch,
 } from '@/types/api'
 import type { BusinessProfile, ProfileInput } from '@/types/profile'
+import { authMode, getAuthHeaders } from '@/lib/auth-session'
 import {
   toApiDocuments,
   toDisplayProfile,
@@ -59,13 +60,30 @@ export class ApiError extends Error {
   }
 }
 
+function protectedHeaders(): Record<string, string> {
+  if (authMode === 'supabase') {
+    // Only send access tokens to HTTPS, or to a loopback API from a loopback UI.
+    const url = new URL(API_BASE)
+    const loopback = (hostname: string) => ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+    const localHttp = url.protocol === 'http:' && loopback(url.hostname) &&
+      loopback(window.location.hostname)
+    if ((url.protocol !== 'https:' && !localHttp) || url.username || url.password ||
+        url.search || url.hash) {
+      throw new ApiError(400, 'Authenticated API requires a valid HTTPS URL (or local loopback).')
+    }
+  }
+  const headers = getAuthHeaders(authMode, getOrCreateSessionId)
+  if (!headers) throw new ApiError(401, 'Sign in before accessing this resource.')
+  return headers
+}
+
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
   const isProtected = path !== '/api/v1/health'
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
       'Content-Type': 'application/json',
-      ...(isProtected ? { 'X-Viyora-Session': getOrCreateSessionId() } : {}),
+      ...(isProtected ? protectedHeaders() : {}),
       ...init?.headers,
     },
   })
@@ -155,9 +173,7 @@ export const apiClient = {
       const res = await fetch(
         `${API_BASE}/api/v1/assessments/${encodeURIComponent(runId)}/report`,
         {
-          headers: {
-            'X-Viyora-Session': getOrCreateSessionId(),
-          },
+          headers: protectedHeaders(),
         },
       )
 
@@ -182,9 +198,7 @@ export const apiClient = {
         `${API_BASE}/api/v1/assessments/${encodeURIComponent(runId)}/report/pdf`,
         {
           method: 'GET',
-          headers: {
-            'X-Viyora-Session': getOrCreateSessionId(),
-          },
+          headers: protectedHeaders(),
         },
       )
 

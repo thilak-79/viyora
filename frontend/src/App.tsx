@@ -1,8 +1,10 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ProfileProvider } from '@/context/ProfileContext'
+import { AuthProvider, useAuth } from '@/context/AuthContext'
+import { LoginPage } from '@/pages/LoginPage'
 import { AppLayout } from '@/layouts/AppLayout'
 
 const DashboardPage = lazy(() =>
@@ -38,14 +40,6 @@ const ReportsPage = lazy(() =>
   import('@/pages/ReportsPage').then((m) => ({ default: m.ReportsPage })),
 )
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-    },
-  },
-})
-
 function PageFallback() {
   return (
     <div className="space-y-4">
@@ -55,10 +49,20 @@ function PageFallback() {
   )
 }
 
-function App() {
+function Workspace({ userId }: { userId?: string }) {
+  // A newly mounted workspace owns its own cache, including pending mutations.
+  const [queryClient] = useState(() => new QueryClient({
+    defaultOptions: {
+      queries: {
+        refetchOnWindowFocus: false,
+      },
+    },
+  }))
+  useEffect(() => () => queryClient.clear(), [queryClient])
+
   return (
     <QueryClientProvider client={queryClient}>
-      <ProfileProvider>
+      <ProfileProvider userId={userId}>
         <BrowserRouter>
           <Suspense fallback={<PageFallback />}>
             <Routes>
@@ -80,6 +84,32 @@ function App() {
         </BrowserRouter>
       </ProfileProvider>
     </QueryClientProvider>
+  )
+}
+
+function AuthGate() {
+  const { mode, ready, session, error } = useAuth()
+
+  if (error) {
+    return <main role="alert" className="p-8 text-sm text-destructive">{error}</main>
+  }
+  if (!ready) {
+    return <main className="p-8 text-sm text-muted-foreground" role="status">Checking your session...</main>
+  }
+  if (mode === 'supabase') {
+    if (!session) return <LoginPage />
+    return <Workspace key={`supabase:${session.user.id}`} userId={session.user.id} />
+  }
+  // The original session-based development mode keeps its existing storage keys.
+  if (mode === 'session') return <Workspace key="local-session" />
+  return <main role="alert" className="p-8 text-sm text-destructive">Authentication configuration is invalid.</main>
+}
+
+function App() {
+  return (
+    <AuthProvider>
+      <AuthGate />
+    </AuthProvider>
   )
 }
 
